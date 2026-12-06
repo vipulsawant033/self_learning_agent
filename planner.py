@@ -33,7 +33,7 @@ def course_tracker(notice):
         date = re.search(DATE_PATTERN, line)
         if not kind or not date:
             continue
-        weight = re.search(r"(\d+(?:\.\d+)?)\s*(%|marks?)\b", line, re.I)
+        weight = re.search(r"(\d+(?:\.\d+)?)\s*(%|marks?\b)", line, re.I)
         duration = re.search(r"(\d+)\s*(?:min|minutes?)\b", line, re.I)
         candidates.append({
             "kind": kind.group(1).lower(),
@@ -64,9 +64,27 @@ def overlaps(start, end, busy):
     return any(start < parse_time(item["end"]) and end > parse_time(item["start"]) for item in busy)
 
 
-def study_planner(data):
-    """Allocate available half-hour blocks by deadline pressure, then grade weight."""
-    tasks = [dict(task) for task in data["tasks"] if task["kind"] != "lecture" and task["remaining_minutes"] > 0]
+def pending_tasks(data):
+    return [dict(task) for task in data["tasks"]
+            if task["kind"] != "lecture" and task["remaining_minutes"] > 0]
+
+
+def priority_agent(tasks, slots):
+    """Rank approved work and explain its deadline pressure in minutes."""
+    ranked = []
+    for task in tasks:
+        deadline = parse_time(task["due"])
+        capacity = sum(30 for _, end in slots if end <= deadline)
+        slack = capacity - task["remaining_minutes"]
+        weight = task["weight"] if task["weight_unit"] == "%" else 0
+        reason = f"{capacity} free minutes before deadline, {task['remaining_minutes']} needed"
+        if weight:
+            reason += f", {weight:g}% of course grade"
+        ranked.append(((slack, -weight, deadline), task, reason))
+    return [(task, reason) for _, task, reason in sorted(ranked, key=lambda item: item[0])]
+
+
+def available_slots(data):
     busy = list(data["busy"])
     busy.extend({"start": task["due"], "end": (parse_time(task["due"]) + timedelta(minutes=task["estimated_minutes"])).isoformat(timespec="minutes")}
                 for task in data["tasks"] if task["kind"] == "lecture")
@@ -78,21 +96,35 @@ def study_planner(data):
             if not overlaps(cursor, finish, busy):
                 slots.append((cursor, finish))
             cursor = finish
-    plan = []
+    free = []
     for start, end in sorted(set(slots)):
-        eligible = [task for task in tasks if parse_time(task["due"]) >= end and task["remaining_minutes"] > 0]
+        if not free or start >= free[-1][1]:
+            free.append((start, end))
+    return free
+
+
+def scheduling_agent(tasks, slots):
+    plan = []
+    for index, (start, end) in enumerate(slots):
+        eligible = [task for task in tasks
+                    if parse_time(task["due"]) >= end and task["remaining_minutes"] > 0]
         if not eligible:
             continue
-        def priority(task):
-            remaining_slots = sum(1 for slot_start, slot_end in slots if slot_start >= start and slot_end <= parse_time(task["due"]))
-            slack = remaining_slots * 30 - task["remaining_minutes"]
-            grade_weight = task["weight"] if task["weight_unit"] == "%" else 0
-            return (slack, -grade_weight, parse_time(task["due"]))
-        task = min(eligible, key=priority)
+        task, reason = priority_agent(eligible, slots[index:])[0]
         minutes = min(30, task["remaining_minutes"])
         task["remaining_minutes"] -= minutes
-        plan.append({"start": start.isoformat(timespec="minutes"), "end": (start + timedelta(minutes=minutes)).isoformat(timespec="minutes"), "task_id": task["id"], "title": task["title"], "reason": "least time available before deadline; grade weight breaks ties"})
+        plan.append({"start": start.isoformat(timespec="minutes"), "end": (start + timedelta(minutes=minutes)).isoformat(timespec="minutes"), "task_id": task["id"], "title": task["title"], "reason": reason})
     return plan, [task for task in tasks if task["remaining_minutes"] > 0]
+
+
+def study_planner(data):
+    return scheduling_agent(pending_tasks(data), available_slots(data))
+
+
+def show_priorities():
+    data = read_data()
+    for position, (task, reason) in enumerate(priority_agent(pending_tasks(data), available_slots(data)), 1):
+        print(f"{position}. {task['title']} (#{task['id']}) - {reason}")
 
 
 def show_plan():
@@ -135,6 +167,7 @@ def main():
         command = commands.add_parser(name)
         command.add_argument("start", help="YYYY-MM-DDTHH:MM")
         command.add_argument("end", help="YYYY-MM-DDTHH:MM")
+    commands.add_parser("priorities")
     commands.add_parser("plan")
     work = commands.add_parser("log-work")
     work.add_argument("task_id", type=int)
@@ -144,6 +177,8 @@ def main():
         import_notice(args.file)
     elif args.command in ("available", "busy"):
         add_window("availability" if args.command == "available" else "busy", args.start, args.end)
+    elif args.command == "priorities":
+        show_priorities()
     elif args.command == "plan":
         show_plan()
     else:

@@ -22,6 +22,7 @@ Run these commands from the repository root. The tracker shows each extracted it
 python planner.py import-notice notice.txt
 python planner.py available 2026-12-08T20:00 2026-12-08T21:30
 python planner.py available 2026-12-09T20:00 2026-12-09T21:30
+python planner.py priorities
 python planner.py plan
 python planner.py busy 2026-12-09T20:00 2026-12-09T21:00
 python planner.py plan
@@ -36,12 +37,13 @@ Suppose you have a quiz worth 5% of your course grade due Tuesday night and an a
 
 With 90 minutes free on Monday, the planner could reserve **45 minutes for the quiz and 45 minutes to start the assignment**. If a meeting later displaces an assignment block, it would look for another opening before Friday. If only three hours remain for three hours and fifteen minutes of work, it would flag the **15-minute shortfall** so you can decide what to adjust.
 
-## How the two agents work together
+## How the three agents work together
 
 | Agent | What it does | What you see |
 | --- | --- | --- |
 | Course tracker | Extracts assignments, quizzes, and lectures from a course notice. Keeps the original wording alongside dates and marks for review. | A list you can correct before anything reaches your calendar. |
-| Study planner | Fits confirmed tasks around work hours and live lectures. Uses deadlines, remaining effort, and grading weight to choose study blocks. | A ranked to-do list and a weekly calendar with a reason for each priority. |
+| Priority agent | Ranks approved work by free time before the deadline minus effort remaining. Course-grade weight breaks ties. | A numbered to-do list with the figures behind each priority. |
+| Scheduling agent | Requests updated priorities as it fills available blocks around lectures and meetings. | A schedule and any shortfall before each deadline. |
 
 The planner first checks how much free time a task has before its deadline after accounting for the work left. For tasks with similar time pressure, course-grade weight helps break the tie. A notice that says “20 marks” stays recorded as 20 marks until the grading scheme establishes what that means for the final grade.
 
