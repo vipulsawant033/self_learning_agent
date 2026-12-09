@@ -123,7 +123,10 @@ def study_planner(data):
 
 def show_priorities():
     data = read_data()
-    for position, (task, reason) in enumerate(priority_agent(pending_tasks(data), available_slots(data)), 1):
+    ranked = priority_agent(pending_tasks(data), available_slots(data))
+    if not ranked:
+        print("No pending assignments or quizzes. Add one with: python planner.py import-notice <file>")
+    for position, (task, reason) in enumerate(ranked, 1):
         print(f"{position}. {task['title']} (#{task['id']}) - {reason}")
 
 
