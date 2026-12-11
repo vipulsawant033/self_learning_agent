@@ -12,12 +12,18 @@ Suppose you have a quiz worth 5% of your course grade due Tuesday night and an a
 
 With 90 minutes free on Monday, the planner could reserve **45 minutes for the quiz and 45 minutes to start the assignment**. If a meeting later displaces an assignment block, it would look for another opening before Friday. If only three hours remain for three hours and fifteen minutes of work, it would flag the **15-minute shortfall** so you can decide what to adjust.
 
-## How the two agents work together
+## Track this week's lectures
+
+Run `python planner.py lectures` to see imported lectures for the current Monday–Sunday week in local time. Use the displayed ID to confirm who taught a class, for example `python planner.py record-lecture 3 held --professor "Dr. Rao"`. You can also record a cancellation with `cancelled`. Lectures stay unconfirmed until you record the outcome. To review an earlier week, run `python planner.py lectures --week-of 2026-12-09`.
+
+## How the four agents work together
 
 | Agent | What it does | What you see |
 | --- | --- | --- |
 | Course tracker | Extracts assignments, quizzes, and lectures from a course notice. Keeps the original wording alongside dates and marks for review. | A list you can correct before anything reaches your calendar. |
-| Study planner | Fits confirmed tasks around work hours and live lectures. Uses deadlines, remaining effort, and grading weight to choose study blocks. | A ranked to-do list and a weekly calendar with a reason for each priority. |
+| Priority agent | Ranks approved work by free time before the deadline minus effort remaining. Course-grade weight breaks ties. | A numbered to-do list with the figures behind each priority. |
+| Scheduling agent | Requests updated priorities as it fills available blocks around lectures and meetings. | A schedule and any shortfall before each deadline. |
+| Lecture tracker | Records the professor and confirmed outcome for each lecture. | A weekly list showing which classes took place, were cancelled, or await confirmation. |
 
 The planner first checks how much free time a task has before its deadline after accounting for the work left. For tasks with similar time pressure, course-grade weight helps break the tie. A notice that says “20 marks” stays recorded as 20 marks until the grading scheme establishes what that means for the final grade.
 
