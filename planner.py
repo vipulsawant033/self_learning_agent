@@ -3,7 +3,7 @@
 import argparse
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 
@@ -87,7 +87,7 @@ def priority_agent(tasks, slots):
 def available_slots(data):
     busy = list(data["busy"])
     busy.extend({"start": task["due"], "end": (parse_time(task["due"]) + timedelta(minutes=task["estimated_minutes"])).isoformat(timespec="minutes")}
-                for task in data["tasks"] if task["kind"] == "lecture")
+                for task in data["tasks"] if task["kind"] == "lecture" and task.get("lecture_status") != "cancelled")
     slots = []
     for window in data["availability"]:
         cursor, end = parse_time(window["start"]), parse_time(window["end"])
@@ -161,6 +161,35 @@ def log_work(task_id, minutes):
     save_data(data)
 
 
+def weekly_lectures(day):
+    monday = day - timedelta(days=day.weekday())
+    sunday = monday + timedelta(days=6)
+    print(f"Lectures for {monday} through {sunday}")
+    lectures = [task for task in read_data()["tasks"] if task["kind"] == "lecture"
+                and monday <= parse_time(task["due"]).date() <= sunday]
+    if not lectures:
+        print("No lectures recorded for this week.")
+    for lecture in sorted(lectures, key=lambda item: item["due"]):
+        print(f"#{lecture['id']} {lecture['due']}  {lecture['title']} | "
+              f"{lecture.get('professor', 'Professor unknown')} | "
+              f"{lecture.get('lecture_status', 'unconfirmed')}")
+
+
+def record_lecture(task_id, professor, status):
+    data = read_data()
+    lecture = next((task for task in data["tasks"]
+                    if task["id"] == task_id and task["kind"] == "lecture"), None)
+    if lecture is None:
+        raise ValueError(f"No lecture with ID {task_id}")
+    if not professor.strip():
+        raise ValueError("Enter the professor's name")
+    if status == "held" and parse_time(lecture["due"]) > datetime.now():
+        raise ValueError("This lecture is scheduled for the future")
+    lecture.update(professor=professor.strip(), lecture_status=status)
+    save_data(data)
+    print(f"Recorded {lecture['title']} as {status} with {lecture['professor']}.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -172,6 +201,12 @@ def main():
         command.add_argument("end", help="YYYY-MM-DDTHH:MM")
     commands.add_parser("priorities")
     commands.add_parser("plan")
+    lectures = commands.add_parser("lectures", help="Show this week's lectures and professors")
+    lectures.add_argument("--week-of", type=date.fromisoformat, default=date.today())
+    record = commands.add_parser("record-lecture", help="Record who taught a scheduled lecture and its outcome")
+    record.add_argument("task_id", type=int)
+    record.add_argument("status", choices=["held", "cancelled", "unconfirmed"])
+    record.add_argument("--professor", required=True)
     work = commands.add_parser("log-work")
     work.add_argument("task_id", type=int)
     work.add_argument("minutes", type=int)
@@ -182,6 +217,13 @@ def main():
         add_window("availability" if args.command == "available" else "busy", args.start, args.end)
     elif args.command == "priorities":
         show_priorities()
+    elif args.command == "lectures":
+        weekly_lectures(args.week_of)
+    elif args.command == "record-lecture":
+        try:
+            record_lecture(args.task_id, args.professor, args.status)
+        except ValueError as error:
+            parser.error(str(error))
     elif args.command == "plan":
         show_plan()
     else:
