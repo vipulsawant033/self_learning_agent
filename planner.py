@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -169,6 +170,9 @@ def weekly_lectures(day):
                 and monday <= parse_time(task["due"]).date() <= sunday]
     if not lectures:
         print("No lectures recorded for this week.")
+        return
+    counts = Counter(lecture.get("lecture_status", "unconfirmed") for lecture in lectures)
+    print(f"{counts['held']} held | {counts['cancelled']} cancelled | {counts['unconfirmed']} unconfirmed")
     for lecture in sorted(lectures, key=lambda item: item["due"]):
         print(f"#{lecture['id']} {lecture['due']}  {lecture['title']} | "
               f"{lecture.get('professor', 'Professor unknown')} | "
