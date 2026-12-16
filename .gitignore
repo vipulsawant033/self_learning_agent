@@ -1,3 +1,5 @@
 study_data.json
 __pycache__/
 study_data.json.tmp
+*.ics
+*.ics.tmp

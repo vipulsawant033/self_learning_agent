@@ -28,6 +28,32 @@ python planner.py plan
 
 Run commands from the same directory because the planner saves `study_data.json` there. Planning uses future availability only, merges overlaps and excludes meetings and non-cancelled lectures. Blocks last up to 30 minutes. Planning does not mark any work complete.
 
+## Calendar integration and reminders
+
+After adding tasks and availability, import a local calendar snapshot, review the plan and export study blocks.
+
+```sh
+python planner.py import-calendar meetings.ics
+python planner.py plan
+python planner.py export-calendar reviewed.ics --reminder 15
+```
+
+Each import replaces the previous imported busy times. Manual busy windows and lectures stay in place. Only intervals are saved. Import an updated snapshot after a meeting moves or is cancelled. The planner recalculates the remaining work and prints changed schedules and any shortfall. To combine several calendars, supply one combined snapshot.
+
+Use one-off events with whole-minute start and end times, or all-day events. Cancelled and transparent events do not block study. UTC times convert to local time. Named IANA zones require system time zone data or the optional `tzdata` package. Expand recurring meetings into individual events before importing. Recurrence rules and duration-only events are unsupported.
+
+### Keep a local schedule up to date
+
+```sh
+python planner.py auto-calendar on --reminder 10
+python planner.py busy 2099-01-05T18:30 2099-01-05T19:00
+python planner.py auto-calendar off
+```
+
+Turning this on writes `study-plan.ics` immediately and refreshes it when the CLI saves changes, including logged work, new meetings and lecture cancellations. Run the on command again to refresh after time passes. Turning it off keeps the last file. One-time exports require a new filename.
+
+Exported times use the calendar app's local clock. Each study block contains a display alarm set by default to 15 minutes before it starts. Use `--reminder 0` to disable alerts. Open the file in a calendar app that honors imported alarms. A one-time import will not follow file changes. Use a dedicated calendar and replace its old events when importing a revised plan to avoid duplicates. There is no background service or live account sync.
+
 ## English notices
 
 The offline parser accepts one item per line. For example
@@ -80,7 +106,7 @@ Both figures measure average absolute error in minutes on the same completed tas
 
 ## Development
 
-Run `python -m unittest -v` from the repository root. The CLI lives in `planner.py`, extraction in `notices.py` and `notice_dates.py`, effort prediction and evaluation in `learning.py`, planning in `scheduling.py` and JSON persistence in `storage.py`.
+Run `python -m unittest -v` from the repository root. The CLI lives in `planner.py`, extraction in `notices.py` and `notice_dates.py`, effort prediction and evaluation in `learning.py`, planning in `scheduling.py`, calendar exchange in `calendar_io.py` and JSON persistence in `storage.py`.
 
 ## First demo
 
@@ -88,4 +114,4 @@ Run `python -m unittest -v` from the repository root. The CLI lives in `planner.
 - [x] Generate a weekly plan around work hours and fixed lectures.
 - [x] Add a late meeting and show which study blocks move or no longer fit.
 - [x] Log actual study time and see a suggested future estimate.
-- [ ] Export the reviewed schedule as an `.ics` calendar file.
+- [x] Export the reviewed schedule as an `.ics` calendar file.
