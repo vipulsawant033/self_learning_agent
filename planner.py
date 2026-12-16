@@ -1,4 +1,4 @@
-"""A local first draft of the course tracker and study planner agents."""
+"""Plan study sessions and evaluate local effort predictions."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from learning import accuracy, predict
 from notices import course_tracker
 from scheduling import available_slots, parse_time, pending_tasks, priority_agent, study_planner
 from storage import read_data, save_data
@@ -16,12 +17,28 @@ def import_notice(path):
     data = read_data()
     candidates = course_tracker(Path(path).read_text(encoding="utf-8"))
     for task in candidates:
+        prediction = predict(data, task)
         print(json.dumps(task, indent=2))
-        if input("Add this item? [y/N] ").strip().lower() == "y":
-            # IDs are assigned locally as the next integer after the current maximum.
-            task["id"] = max((item["id"] for item in data["tasks"]), default=0) + 1
-            task["remaining_minutes"] = task["estimated_minutes"]
-            data["tasks"].append(task)
+        prompt = "Add this item? [y/N] "
+        if prediction:
+            task["original_minutes"] = task["estimated_minutes"]
+            task["prediction"] = prediction
+            print(f"Suggested {prediction['minutes']} minutes from {prediction['count']} "
+                  f"completed {task['kind']}(s) ({prediction['subject']}). "
+                  f"Actual {prediction['actual_total']} vs original {prediction['original_total']} minutes.")
+            prompt = "Add with prediction [y], original [o], custom minutes [number] or skip [N]? "
+        answer = input(prompt).strip().lower()
+        if prediction and answer.isdecimal() and int(answer) > 0:
+            task["estimated_minutes"] = int(answer)
+        elif prediction and answer == "y":
+            task["estimated_minutes"] = prediction["minutes"]
+        elif answer != "y" and not (prediction and answer == "o"):
+            continue
+
+        # IDs are assigned locally as the next integer after the current maximum.
+        task["id"] = max((item["id"] for item in data["tasks"]), default=0) + 1
+        task["remaining_minutes"] = task["estimated_minutes"]
+        data["tasks"].append(task)
     save_data(data)
     print(f"Reviewed {len(candidates)} candidate items.")
 
@@ -76,16 +93,11 @@ def log_work(task_id, minutes, done=False, remaining=None):
     data["history"].append(dict(task_id=task_id, kind=task["kind"],
                                 estimated_minutes=task["estimated_minutes"], actual_minutes=minutes))
     save_data(data)
-    totals = Counter()
-    for entry in data["history"]:
-        if "task_id" in entry:
-            totals[entry["task_id"]] += entry["actual_minutes"]
-    samples = [totals[t["id"]] for t in data["tasks"]
-               if t["kind"] == task["kind"] and not t["remaining_minutes"] and t["id"] in totals
-               and not t.get("incomplete_history")]
-    if samples:
-        print(f"Suggested estimate for a future {task['kind']}: "
-              f"{round(sum(samples) / len(samples))} minutes from {len(samples)} completed task(s).")
+    estimate = predict(data, task)
+    if estimate:
+        print(f"Suggested estimate for a similar {task['kind']}: "
+              f"{estimate['minutes']} minutes from {estimate['count']} completed task(s) "
+              f"({estimate['subject']}).")
 
 
 def weekly_lectures(day):
@@ -132,6 +144,8 @@ def main():
         command = commands.add_parser(name)
         command.add_argument("start", help="YYYY-MM-DDTHH:MM")
         command.add_argument("end", help="YYYY-MM-DDTHH:MM")
+    report = commands.add_parser("accuracy", help="Compare predictions with original estimates")
+    report.add_argument("--subject")
     commands.add_parser("priorities")
     commands.add_parser("plan")
     lectures = commands.add_parser("lectures", help="Show this week's lectures and professors")
@@ -158,6 +172,8 @@ def dispatch(args):
         import_notice(args.file)
     elif args.command in ("available", "busy"):
         add_window("availability" if args.command == "available" else "busy", args.start, args.end)
+    elif args.command == "accuracy":
+        print(accuracy(read_data(), args.subject))
     elif args.command == "priorities":
         show_priorities()
     elif args.command == "lectures":

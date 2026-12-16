@@ -45,7 +45,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(p.priority_agent(tasks, [])[0][0]["title"], "B")
 
     def test_invalid_inputs(self):
-        for value in ["tomorrow", "2026-02-30", "2026-01-01 0 min", "2026-01-01 101%"]:
+        for value in ["someday", "2026-02-30", "2026-01-01 0 min", "2026-01-01 101%"]:
             with self.assertRaises(ValueError):
                 p.course_tracker("Quiz " + value)
         with self.assertRaises(ValueError):

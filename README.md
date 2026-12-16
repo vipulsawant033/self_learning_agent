@@ -28,6 +28,18 @@ python planner.py plan
 
 Run commands from the same directory because the planner saves `study_data.json` there. Planning uses future availability only, merges overlaps and excludes meetings and non-cancelled lectures. Blocks last up to 30 minutes. Planning does not mark any work complete.
 
+## English notices
+
+The offline parser accepts one item per line. For example
+
+```text
+[Machine Learning] Problem set 2 due tomorrow at 8:30 pm, 10 percent, 1.5 hours
+AI Quiz next Friday at noon, 20 marks, 45 minutes
+[Statistics] Lecture on January 12, 2099 at 10 am, 90 min
+```
+
+Use a bracketed subject for reliable grouping. Otherwise the text before the task keyword becomes the subject. Homework and problem sets count as assignments. Today and tomorrow use the local import date. A weekday with or without “next” means its next occurrence strictly after today. Month names require a year. Use one local time and one numeric duration. Check the preview before accepting, especially for prose outside these patterns. The parser does not interpret arbitrary emails or time zones.
+
 ## A week with the planner
 
 Suppose you have a quiz worth 5% of your course grade due Tuesday night and an assignment worth 25% due Friday. The quiz needs 45 minutes of preparation. The assignment needs four hours.
@@ -53,11 +65,22 @@ Slack is the free time before a deadline minus the task's remaining effort. Each
 
 Use `python planner.py log-work 1 30` to log 30 minutes on task 1. By default, reaching the estimate completes the task. Add `--done` to finish early or `--remaining 40` to specify that 40 minutes still remain after this session.
 
-The planner suggests the mean total time per completed task of the same kind. Suggestions are advisory. Older sessions without task IDs cannot be reliably grouped, so they and partially logged legacy tasks are excluded.
+For a new quiz or assignment the planner looks for completed tasks of the same kind and subject, ignoring case. If none match it uses that kind across subjects. Phase 1 records without subject labels contribute to this wider group. Sessions without task IDs and partially logged legacy tasks are excluded.
+
+The prediction multiplies the original minutes by total actual minutes divided by total original minutes in that group. If 60 minutes of planned work took 90 minutes, a new 40-minute estimate becomes 60 minutes. Even one completion can influence a prediction. During import, use `y` to schedule the prediction, `o` for the original estimate, a positive integer for a custom duration or Enter to skip. With no history or for lectures, `y` accepts the original duration.
+
+### Check prediction accuracy
+
+```sh
+python planner.py accuracy
+python planner.py accuracy --subject "Machine Learning"
+```
+
+Both figures measure average absolute error in minutes on the same completed tasks. Lower is better. Predictions are saved before work starts, including when overridden. Tasks without a saved prediction are excluded. Log overruns with `--remaining` if the task is still unfinished when its planned time runs out.
 
 ## Development
 
-Run `python -m unittest -v` from the repository root. The CLI lives in `planner.py`, extraction in `notices.py`, planning in `scheduling.py` and JSON persistence in `storage.py`.
+Run `python -m unittest -v` from the repository root. The CLI lives in `planner.py`, extraction in `notices.py` and `notice_dates.py`, effort prediction and evaluation in `learning.py`, planning in `scheduling.py` and JSON persistence in `storage.py`.
 
 ## First demo
 
