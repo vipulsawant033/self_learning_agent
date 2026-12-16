@@ -1,6 +1,7 @@
 """Plan study sessions and evaluate local effort predictions."""
 
 import argparse
+import calendar_io
 import json
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -9,7 +10,31 @@ from pathlib import Path
 from learning import accuracy, predict
 from notices import course_tracker
 from scheduling import available_slots, parse_time, pending_tasks, priority_agent, study_planner
-from storage import read_data, save_data
+from storage import read_data, save_data as persist
+
+
+def save_data(data):
+    """Keep the local calendar current after each successful planner mutation."""
+    persist(data)
+    if "auto_reminder" in data:
+        try:
+            calendar_io.export(data, calendar_io.OUTPUT, data["auto_reminder"], replace=True)
+        except (ValueError, OSError) as error:
+            raise ValueError(f"Planner data saved, but calendar refresh failed. {error}") from error
+
+
+def import_calendar(path):
+    windows = calendar_io.read_busy(path)
+    data = read_data()
+    now = datetime.now()
+    before, _ = study_planner(data, now)
+    data["calendar_busy"] = windows
+    after, left = study_planner(data, now)
+    save_data(data)
+    print(f"Replaced imported calendar with {len(windows)} busy intervals.")
+    if before != after:
+        print("Revised study plan")
+        print_plan(after, [] if "auto_reminder" in data else left)
 
 
 def import_notice(path):
@@ -55,7 +80,10 @@ def show_priorities():
 
 def show_plan():
     """Print scheduled blocks and highlight any deadline shortfalls."""
-    plan, unfinished = study_planner(read_data())
+    print_plan(*study_planner(read_data()))
+
+
+def print_plan(plan, unfinished):
     for block in plan:
         print(f'{block["start"]}–{block["end"][11:]}  {block["title"]} (#{block["task_id"]})')
     for task in unfinished:
@@ -138,6 +166,15 @@ def main():
     """Parse command-line arguments and route them to the appropriate operation."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
+    calendar.add_argument("file", type=Path)
+    export = commands.add_parser("export-calendar", help="Write a new study calendar")
+    export.add_argument("file", type=Path)
+    auto = commands.add_parser("auto-calendar", help="Maintain study-plan.ics after planner changes")
+    auto.add_argument("mode", choices=["on", "off"])
+    for command in (export, auto):
+        command.add_argument("--reminder", type=int, default=15,
+                             help="Minutes before each block (default 15, zero disables)")
     notice = commands.add_parser("import-notice")
     notice.add_argument("file")
     for name in ("available", "busy"):
@@ -168,7 +205,20 @@ def main():
 
 
 def dispatch(args):
-    if args.command == "import-notice":
+    if args.command == "import-calendar":
+        import_calendar(args.file)
+    elif args.command == "export-calendar":
+        calendar_io.export(read_data(), args.file, args.reminder)
+    elif args.command == "auto-calendar":
+        data = read_data()
+        if args.mode == "on":
+            calendar_io.export(data, calendar_io.OUTPUT, args.reminder, replace=True)
+            data["auto_reminder"] = args.reminder
+        else:
+            data.pop("auto_reminder", None)
+            print("Automatic refresh disabled. Existing files are unchanged.")
+        persist(data)
+    elif args.command == "import-notice":
         import_notice(args.file)
     elif args.command in ("available", "busy"):
         add_window("availability" if args.command == "available" else "busy", args.start, args.end)

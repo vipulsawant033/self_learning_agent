@@ -27,9 +27,9 @@ def available_slots(data, now=None):
         now = now.replace(second=0, microsecond=0) + timedelta(minutes=1)
 
     def windows(key):
-        return [(parse_time(w["start"]), parse_time(w["end"])) for w in data[key]]
+        return [(parse_time(w["start"]), parse_time(w["end"])) for w in data.get(key, [])]
 
-    busy = windows("busy")
+    busy = windows("busy") + windows("calendar_busy")
     for task in data["tasks"]:
         if task["kind"] == "lecture" and task.get("lecture_status") != "cancelled":
             start = parse_time(task["due"])
