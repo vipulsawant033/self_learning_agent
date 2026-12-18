@@ -1,16 +1,15 @@
 """Build a read-only snapshot for the local dashboard."""
 import json
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from datetime import datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from learning import predict
-from scheduling import parse_time
-from storage import read_data, save_data
-
-from datetime import datetime, timedelta
+from threading import Lock
 
 from behaviour import forecast
-from scheduling import study_planner
+from learning import predict
+from scheduling import parse_time, study_planner
+from storage import read_data, save_data
 
 
 def snapshot(data, now=None):
@@ -81,6 +80,8 @@ def change(body):
 
 
 class Handler(BaseHTTPRequestHandler):
+    write_lock = Lock()
+
     @property
     def host(self):
         return f"127.0.0.1:{self.server.server_port}"
@@ -117,14 +118,16 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 16384:
                 raise ValueError("Invalid request size")
-            change(json.loads(self.rfile.read(length)))
+            body = json.loads(self.rfile.read(length))
+            with self.write_lock:
+                change(body)
         except (ValueError, OSError, KeyError, TypeError, AttributeError, OverflowError) as exc:
             return self.send_content(str(exc).encode(), "text/plain", 400)
         self.send_content(b"{}", "application/json")
 
 
 def serve(port):
-    with HTTPServer(("127.0.0.1", port), Handler) as server:
+    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         print(f"Open http://127.0.0.1:{server.server_port} (Ctrl+C to stop)", flush=True)
         try:
             server.serve_forever()

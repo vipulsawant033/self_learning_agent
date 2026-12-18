@@ -4,7 +4,25 @@
 
 This project grew out of balancing a full-time software development job with a BITS WILP master's in AI. A quiz might be due tomorrow, a higher-weight assignment might need several evenings, and a late meeting can take away one of those evenings. The goal is to turn course notices and available hours into a study plan that explains those trade-offs.
 
-**Project stage** — Working local Python CLI for the GeeksforGeeks Build with Codex competition. The four agents are rule-based Python functions. No external packages are required.
+**Project stage** — Local Python dashboard and CLI for the GeeksforGeeks Build with Codex competition. The four agents are rule-based Python functions. No external packages are required.
+
+## Open your personalized dashboard
+
+From the directory containing your planner data, run
+
+```sh
+python planner.py dashboard
+```
+
+Open [the local dashboard](http://127.0.0.1:8765/) and keep the terminal running. Use `--port 8766` if needed. Press Ctrl+C to stop the server. It listens on this computer only, without a login. Use it on a trusted machine.
+
+1. Select **Me** to set your display name.
+2. Pick a day and use **Add task** for a quiz, assignment or lecture. Times use your local clock. Your entered duration is used for scheduling.
+3. Use **Add time** to mark availability or busy time. The agenda combines adjacent study blocks for the same task. Orange dots indicate scheduled events.
+4. Check deadlines for missing study time. Use **Log work** to update progress. Logging all remaining minutes completes the task. For overruns use the CLI with `--remaining`.
+5. Expand tomorrow’s questions to see the reasons and matching information. The dashboard previews forecasts without adding query history. Run `python planner.py tomorrow` to save a forecast for evaluation.
+
+The dashboard shares `study_data.json` and calendar refresh settings with the CLI. Refresh the browser after CLI changes. Avoid simultaneous edits from the CLI and dashboard.
 
 ## Learn daily habits and predict tomorrow's questions
 

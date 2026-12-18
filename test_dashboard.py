@@ -44,3 +44,36 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(view["events"][0]["end"], "2099-01-01T10:40")
             with self.assertRaises(ValueError):
                 change(dict(action="busy", start="2099-01-01T11:00", end="2099-01-01T10:00"))
+
+    def test_local_server(self):
+        import json
+        import tempfile
+        from http.client import HTTPConnection
+        from http.server import ThreadingHTTPServer
+        from pathlib import Path
+        from threading import Thread
+        from unittest.mock import patch
+        import storage
+        from dashboard import Handler
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.object(storage, "DATA_FILE", Path(tmp)/"data.json"))
+        server = self.enterContext(ThreadingHTTPServer(("127.0.0.1", 0), Handler))
+        Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        client = HTTPConnection(*server.server_address, timeout=5)
+        self.addCleanup(client.close)
+        for path in ["/", "/app.js", "/style.css", "/hills.svg"]:
+            client.request("GET", path)
+            response = client.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertTrue(response.read())
+        body = json.dumps({"action": "name", "name": "Lee"})
+        headers = {"Content-Type": "application/json", "Origin": "https://example.com"}
+        client.request("POST", "/api", body, headers)
+        self.assertEqual(client.getresponse().status, 403)
+        self.assertFalse(storage.DATA_FILE.exists())
+        headers["Origin"] = f"http://127.0.0.1:{server.server_port}"
+        client.request("POST", "/api", body, headers)
+        self.assertEqual(client.getresponse().status, 200)
+        client.request("GET", "/api")
+        self.assertEqual(json.loads(client.getresponse().read())["name"], "Lee")
