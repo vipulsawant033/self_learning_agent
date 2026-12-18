@@ -1,6 +1,7 @@
 """Plan study sessions and evaluate local effort predictions."""
 
 import argparse
+import behaviour
 import calendar_io
 import json
 from collections import Counter
@@ -166,6 +167,7 @@ def main():
     """Parse command-line arguments and route them to the appropriate operation."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    behaviour.add_commands(commands)
     calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
     calendar.add_argument("file", type=Path)
     export = commands.add_parser("export-calendar", help="Write a new study calendar")
@@ -205,6 +207,11 @@ def main():
 
 
 def dispatch(args):
+    if args.command in ("ask", "tomorrow", "feedback", "query-accuracy", "memory"):
+        data = read_data()
+        if behaviour.handle(data, args, datetime.now()):
+            persist(data)
+        return
     if args.command == "import-calendar":
         import_calendar(args.file)
     elif args.command == "export-calendar":
@@ -234,6 +241,11 @@ def dispatch(args):
         show_plan()
     else:
         log_work(args.task_id, args.minutes, args.done, args.remaining)
+    if args.command in behaviour.COMMANDS:
+        data = read_data()
+        if data.get("track_queries"):
+            behaviour.remember(data, behaviour.COMMANDS[args.command], datetime.now())
+            persist(data)
 
 
 if __name__ == "__main__":
