@@ -26,3 +26,21 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual([e["kind"] for e in view["events"]], ["study", "lecture"])
         self.assertEqual(view["tasks"][0]["missing"], 20)
         self.assertIn("lectures", [f["topic"] for f in view["forecasts"]])
+
+    def test_actions(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import storage
+        from dashboard import change
+        with tempfile.TemporaryDirectory() as tmp, patch.object(storage, "DATA_FILE", Path(tmp)/"data.json"):
+            change(dict(action="name", name=" Lee "))
+            change(dict(action="task", title="Quiz", kind="quiz", due="2099-01-03T12:00", minutes=60))
+            change(dict(action="availability", start="2099-01-01T10:00", end="2099-01-01T11:00"))
+            change(dict(action="log", id=1, minutes=20))
+            view = snapshot(storage.read_data(), self.now)
+            self.assertEqual(view["name"], "Lee")
+            self.assertEqual(view["tasks"][0]["remaining"], 40)
+            self.assertEqual(view["events"][0]["end"], "2099-01-01T10:40")
+            with self.assertRaises(ValueError):
+                change(dict(action="busy", start="2099-01-01T11:00", end="2099-01-01T10:00"))

@@ -1,4 +1,12 @@
 """Build a read-only snapshot for the local dashboard."""
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+from learning import predict
+from scheduling import parse_time
+from storage import read_data, save_data
+
 from datetime import datetime, timedelta
 
 from behaviour import forecast
@@ -36,3 +44,89 @@ def snapshot(data, now=None):
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
                 availability=data["availability"])
+
+
+WEB = Path(__file__).with_name("web")
+
+
+def change(body):
+    import planner
+    action = body["action"]
+    if action in ("availability", "busy"):
+        planner.add_window(action, body["start"], body["end"])
+        return
+    if action == "log":
+        planner.log_work(int(body["id"]), int(body["minutes"]), body.get("done") is True)
+        return
+    data = read_data()
+    if action == "name":
+        data["display_name"] = body["name"].strip()[:40]
+        save_data(data)
+        return
+    if action != "task" or body["kind"] not in ("lecture", "quiz", "assignment"):
+        raise ValueError("Choose a task type")
+    minutes = int(body["minutes"])
+    title = body["title"].strip()
+    if not title or not 1 <= minutes <= 10080:
+        raise ValueError("Enter a title and 1 to 10080 minutes")
+    task = dict(id=max((t["id"] for t in data["tasks"]), default=0) + 1,
+                title=title, subject=body.get("subject", "").strip(), kind=body["kind"],
+                due=parse_time(body["due"]).isoformat(timespec="minutes"),
+                estimated_minutes=minutes, remaining_minutes=minutes, weight=None, weight_unit=None)
+    prediction = predict(data, task)
+    if prediction:
+        task.update(original_minutes=minutes, prediction=prediction)
+    data["tasks"].append(task)
+    planner.save_data(data)
+
+
+class Handler(BaseHTTPRequestHandler):
+    @property
+    def host(self):
+        return f"127.0.0.1:{self.server.server_port}"
+
+    def send_content(self, content, mime, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def do_GET(self):
+        if self.headers.get("Host") != self.host:
+            return self.send_error(403)
+        if self.path == "/api":
+            try:
+                return self.send_content(json.dumps(snapshot(read_data())).encode(), "application/json")
+            except (ValueError, OSError, KeyError, TypeError, OverflowError):
+                return self.send_content(b"Check study_data.json and reload.", "text/plain", 500)
+        assets = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
+                  "/app.js": ("app.js", "text/javascript"), "/hills.svg": ("hills.svg", "image/svg+xml")}
+        if self.path not in assets:
+            return self.send_error(404)
+        name, mime = assets[self.path]
+        self.send_content((WEB / name).read_bytes(), mime)
+
+    def do_POST(self):
+        if (self.headers.get("Host") != self.host or self.headers.get("Origin") != "http://" + self.host
+                or self.path != "/api" or self.headers.get("Content-Type") != "application/json"):
+            return self.send_error(403)
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 16384:
+                raise ValueError("Invalid request size")
+            change(json.loads(self.rfile.read(length)))
+        except (ValueError, OSError, KeyError, TypeError, AttributeError, OverflowError) as exc:
+            return self.send_content(str(exc).encode(), "text/plain", 400)
+        self.send_content(b"{}", "application/json")
+
+
+def serve(port):
+    with HTTPServer(("127.0.0.1", port), Handler) as server:
+        print(f"Open http://127.0.0.1:{server.server_port} (Ctrl+C to stop)", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

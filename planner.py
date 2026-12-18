@@ -167,6 +167,8 @@ def main():
     """Parse command-line arguments and route them to the appropriate operation."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    dashboard = commands.add_parser("dashboard", help="Serve the local study dashboard")
+    dashboard.add_argument("--port", type=int, default=8765)
     behaviour.add_commands(commands)
     calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
     calendar.add_argument("file", type=Path)
@@ -207,6 +209,9 @@ def main():
 
 
 def dispatch(args):
+    if args.command == "dashboard":
+        from dashboard import serve
+        return serve(args.port)
     if args.command in ("ask", "tomorrow", "feedback", "query-accuracy", "memory"):
         data = read_data()
         if behaviour.handle(data, args, datetime.now()):
