@@ -6,6 +6,35 @@ This project grew out of balancing a full-time software development job with a B
 
 **Project stage** — Working local Python CLI for the GeeksforGeeks Build with Codex competition. The four agents are rule-based Python functions. No external packages are required.
 
+## Learn daily habits and predict tomorrow's questions
+
+```sh
+python planner.py ask "Which lectures do I have tomorrow?"
+python planner.py ask "What should I study tonight?"
+python planner.py tomorrow
+python planner.py feedback plan useful
+python planner.py query-accuracy
+```
+
+`ask` answers from local planner records. It saves the topic, local timestamp and an ID in `study_data.json`. The question text is discarded by the planner, though your shell may keep command history. Use `--topic` to choose lectures, deadlines, plan, revision or progress explicitly. Questions use today unless they include “tomorrow”. Deadlines cover three days from that date, revision lists the previous day's confirmed lectures, and progress shows current task totals. Answers are limited to these views.
+
+`tomorrow` ranks up to three likely questions and prepares the matching information on demand. It uses the past 56 calendar days. One topic counts once per day, with a 14-day half-life. The first query time per day determines the usual time of day. Matching weekdays, topics that followed similar days and upcoming planner events raise a topic's rank. With no history or relevant events the planner tells you it needs more input. Ranks are heuristics, not probabilities.
+
+Rate a topic shown in the latest forecast with `feedback TOPIC useful` or `feedback TOPIC irrelevant`. One rating per forecast day and topic can be revised. The latest five ratings per topic within the window affect its rank. The first forecast for each date stays fixed for evaluation. After that date ends, `query-accuracy` reports how often the first or any predicted topic appeared among that day's recorded queries. Days without recorded questions are excluded.
+
+### Control query memory
+
+```sh
+python planner.py memory track on
+python planner.py memory list
+python planner.py memory correct 2 revision
+python planner.py memory forget 2
+python planner.py memory track off
+python planner.py memory clear --yes
+```
+
+Automatic tracking starts off. When enabled, successful `plan`, `priorities`, `lectures` and `accuracy` commands also count as queries. Explicit `ask` commands always record their topic. Corrections and deletions affect future rankings and observed outcomes. Forecast snapshots and feedback remain until cleared. The 56-day window limits learning only. Clear removes all query records, feedback and forecasts and turns tracking off while retaining tasks, work logs and calendar settings.
+
 ## Try the planner
 
 Save one item per line in `notice.txt`, for example
