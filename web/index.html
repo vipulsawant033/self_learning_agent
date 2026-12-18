@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study planner</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+<header><nav>
+<strong><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#205d4b"/><path fill="#ddf2c6" d="M6 8Q12 8 15 12V25Q11 21 6 21M26 8Q20 8 17 12V25Q21 21 26 21"/></svg>Study planner</strong>
+<button id="profile" title="Edit display name" aria-label="Edit display name">Me</button>
+<button class="primary" data-open="task">＋ Add task</button>
+</nav></header>
+<main>
+<p id="error" role="alert" hidden></p>
+<section id="hero">
+<small id="date"></small>
+<h1 id="hello">Your study dashboard</h1>
+<div id="summary">Loading your plan…</div>
+</section>
+<div class="grid">
+<div>
+<section>
+<div class="row"><h2>Weekly schedule</h2><button data-open="availability">＋ Add time</button></div>
+<div class="row week"><b id="month"></b><button id="today">Today</button><button id="prev" aria-label="Previous week">‹</button><button id="next" aria-label="Next week">›</button></div>
+<div id="days"></div>
+<div id="agenda"></div>
+</section>
+<section><div class="row"><h2>Task progress</h2><button id="log" data-open="log">Log work</button></div>
+<p id="progress"></p><progress id="bar" aria-label="Tasks completed"></progress></section>
+</div>
+<div>
+<section><div class="row"><h2>Upcoming deadlines</h2><b id="count"></b></div><div id="tasks"></div></section>
+<section class="forecast"><small>✦ &nbsp; PERSONAL FORECAST</small><h2>Tomorrow’s questions</h2><div id="forecast"></div></section>
+</div>
+</div>
+</main>
+<dialog><form><div class="row"><h2 id="heading"></h2><button type="button" id="close" aria-label="Close">×</button></div>
+<div id="fields"></div><p id="warning" role="alert"></p>
+<button class="primary" id="submit">Save</button></form></dialog>
+</html>
