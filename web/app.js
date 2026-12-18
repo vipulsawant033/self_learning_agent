@@ -1,0 +1,116 @@
+const $ = id => document.getElementById(id);
+const dialog = document.querySelector("dialog");
+const form = document.querySelector("form");
+const escapeText = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const fmt = (d, options) => d.toLocaleDateString("en-US",options);
+const short = d => fmt(d,{month:"short",day:"numeric"});
+const key = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+const shift = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const questions = {plan:"When should I study?", lectures:"Which lectures are scheduled?", deadlines:"What’s due soon?", revision:"What should I revise?", progress:"How much have I completed?"};
+let data, selected, pending, action;
+
+async function load() {
+  try {
+    const response = await fetch("/api");
+    if(!response.ok) throw Error(await response.text());
+    data = await response.json();
+    selected ??= new Date(data.now);
+    render();
+    $("error").hidden = true;
+  } catch(e) {
+    $("error").hidden = false;
+    $("error").textContent = "Unable to refresh. " + e.message;
+  }
+}
+function render() {
+  const now = new Date(data.now);
+  pending = data.tasks.filter(t=>t.remaining);
+  const done = data.tasks.length-pending.length;
+  const risk = pending.filter(t=>t.missing).length;
+  $("date").textContent = fmt(now,{weekday:"long",month:"long",day:"numeric"});
+  $("hello").textContent = "Good " + (now.getHours()<12?"morning":now.getHours()<17?"afternoon":"evening") + (data.name?", "+data.name:"");
+  $("profile").textContent = data.name ? data.name.slice(0,2).toUpperCase() : "Me";
+  $("summary").textContent = !pending.length ? (done?"All tasks complete.":"Add your first task and set aside time to study.") :
+    pending.length+" open task"+(pending.length===1?"":"s")+" · "+(risk?risk+" need more study time":"All work fits your schedule");
+  $("count").textContent = pending.length;
+  $("progress").textContent = done+" of "+data.tasks.length+" tasks complete · "+pending.reduce((s,t)=>s+t.remaining,0)+" min left";
+  $("bar").max = data.tasks.length||1;
+  $("bar").value = done;
+  $("log").disabled = !pending.length;
+  $("tasks").innerHTML = pending.map(t=>`<div class="entry"><div><b>${escapeText(t.title)}</b>
+    <span>${escapeText(t.subject||t.kind)} · ${short(new Date(t.due))}, ${t.due.slice(11,16)}</span>
+    ${t.due<data.now?"<em>Overdue</em>":t.missing?"<em>"+t.missing+" min unscheduled</em>":""}</div>
+    <button data-log="${Number(t.id)}" title="Log work">${Number(t.remaining)} min</button></div>`).join("") || "<p>No pending assignments or quizzes.</p>";
+  $("forecast").innerHTML = data.forecasts.map(f=>`<details><summary>${questions[f.topic]}</summary>
+    <p>${escapeText(f.reason)}</p>${f.lines.map(l=>"<div>"+escapeText(l)+"</div>").join("")}</details>`).join("") ||
+    "<p>Add upcoming work or record questions with the planner CLI to start seeing suggestions.</p>";
+  week();
+}
+function events(day) {
+  return data.events.filter(e=>e.start<key(shift(day,1))+"T00:00" && e.end>key(day)+"T00:00");
+}
+function week() {
+  const monday = shift(selected,-((selected.getDay()+6)%7));
+  $("month").textContent = short(monday)+" – "+short(shift(monday,6))+", "+shift(monday,6).getFullYear();
+  $("days").innerHTML = Array.from({length:7},(_,i)=>{
+    const d=shift(monday,i), on=key(d)===key(selected);
+    return `<button data-day="${key(d)}" class="${on?"selected":""}" aria-pressed="${on}">${fmt(d,{weekday:"short"})}<b>${d.getDate()}</b><i class="${events(d).length?"active":""}"></i></button>`;
+  }).join("");
+  const day=key(selected);
+  const windows=data.availability.filter(w=>w.start<key(shift(selected,1))+"T00:00" && w.end>day+"T00:00");
+  const times=e=>[e.start.slice(0,10)<day?"00:00":e.start.slice(11,16),e.end.slice(0,10)>day?"24:00":e.end.slice(11,16)];
+  $("agenda").innerHTML = (windows.length?"<p>Availability · "+windows.map(w=>times(w).join("–")).join(", ")+"</p>":"")+
+    (events(selected).map(e=>`<div class="entry ${e.kind}"><time>${times(e).join("<br>")}</time><div><b>${escapeText(e.title)}</b><span>${{study:"Study session",lecture:"Lecture",busy:"Reserved time"}[e.kind]}</span></div>
+    ${e.kind==="study"?'<button data-log="'+Number(e.id)+'">Log work</button>':""}</div>`).join("") ||
+    "<p>No sessions scheduled for "+short(selected)+".</p>");
+}
+$("next").onclick=()=>{selected=shift(selected,7);week()};
+$("prev").onclick=()=>{selected=shift(selected,-7);week()};
+$("today").onclick=()=>{selected=new Date(data.now);week()};
+$("profile").onclick=()=>openForm("name");
+document.addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if(!button||!data)return;
+  const {day,open,log}=button.dataset;
+  if(day){selected=new Date(day+"T12:00");week()}
+  if(open)openForm(open);
+  if(log)openForm("log",log);
+});
+function openForm(mode,id) {
+  if(!data)return;
+  action=mode;
+  $("warning").textContent="";
+  $("heading").textContent={task:"Add task or lecture",availability:"Add time",name:"Personalize dashboard",log:"Log study time"}[mode];
+  const date=key(selected);
+  const minutes='<label>Minutes<input required name="minutes" type="number" min="1" max="10080" value="30"></label>';
+  const time=(label,name,hour)=>`<label>${label}<input required name="${name}" type="datetime-local" value="${date}T${hour}:00"></label>`;
+  $("fields").innerHTML={
+    name:'<label>Display name<input name="name" maxlength="40"></label>',
+    task:'<label>Title<input name="title" required maxlength="120"></label><label>Subject<input name="subject" maxlength="80"></label><label>Type<select name="kind"><option>assignment</option><option>quiz</option><option>lecture</option></select></label>'+time("Deadline or lecture start","due",21)+minutes,
+    availability:'<label>Type<select name="window"><option value="availability">Available to study</option><option value="busy">Busy</option></select></label>'+time("Start","start",18)+time("End","end",20),
+    log:'<label>Task<select name="id">'+pending.map(t=>`<option value="${Number(t.id)}" ${String(t.id)===id?"selected":""}>${escapeText(t.title)} (#${Number(t.id)}) · ${t.remaining} min left</option>`).join("")+'</select></label>'+minutes+'<label><input type="checkbox" name="done"> Finished early</label><span>Logging all remaining minutes completes the task.</span>'
+  }[mode];
+  if(mode==="name")form.elements.namedItem("name").value=data.name;
+  if(mode==="log"){
+    const picker=form.elements.namedItem("id");
+    picker.onchange=()=>form.elements.minutes.value=Math.min(30,pending[picker.selectedIndex].remaining);
+    picker.onchange();
+  }
+  dialog.showModal();
+}
+$("close").onclick=()=>dialog.close();
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const body=Object.fromEntries(new FormData(form));
+  body.action=body.window||action;
+  body.done=body.done==="on";
+  $("submit").disabled=true;
+  try {
+    const res=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!res.ok)throw Error(await res.text());
+    dialog.close();
+    await load();
+  }catch(err){$("warning").textContent=err.message}
+  finally{$("submit").disabled=false}
+};
+load();
