@@ -48,3 +48,11 @@ Weights come from the [official challenge](https://www.geeksforgeeks.org/build-w
 The historical results refer to the application through [Phase 7](https://github.com/vipulsawant033/self_learning_agent/tree/55caab12cd82a45aeb8ccbfc61abfa87f8c1f6d2). The Phase 8 session settings are documented separately. Earlier per-turn model and effort values remain unverified. The development conversation introduced Git instructions before Phase 5. The instructions entered version control during Phase 8.
 
 Before entering through the [official submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform), verify solo eligibility, the deadline one month from the workshop and the exact workshop stage labels. Publish the submission revision with this pack and AGENTS.md. Supply a runnable release or live URL. A localhost address works only on the reviewer's own machine after startup.
+
+## Phase 13 public demo integration
+
+The task was to give judges a direct route from GitHub to the working planner. The README leads with the hosted simulation and retains the Python download for reproducible local runs. A static screenshot and a separate animated walkthrough also support offline review.
+
+Codex used the Sites listing, PowerShell, Git and headless Chrome. Model family was GPT-6, exact model variant and reasoning effort unknown. Commit `5f17aee` captured the synthetic walkthrough and included its assets in future packages. Commit `3e252fe` added the README entry points and benchmark context.
+
+In a fresh browser session the added 45 minutes cleared the shortage and the entropy answer cited lines 2 and 3. All 65 unit tests passed. The downloaded v1.0.0 ZIP matched its published SHA-256 checksum. These checks cover demo behaviour and release integrity only.

@@ -1,4 +1,8 @@
-# Run the planner locally
+# Try the hosted demo or run the planner locally
+
+The [public ChatGPT Sites demo](https://study-planner-vipul.metricbow256.chatgpt.site/) simulates the planner in JavaScript with synthetic data. [Try the 30-second walkthrough](demo-script.md). Reloading resets changes. Use the [Python release](https://github.com/vipulsawant033/self_learning_agent/releases/tag/v1.0.0) for persistent records, calendar imports and evaluation.
+
+## Local setup
 
 Use a trusted checkout with Python 3.11 or newer. This guide assumes the repository root as your working directory. Use a fresh checkout for a demonstration so your real study history stays private.
 
