@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import Event, Lock, Thread
 
 import briefing
+import evaluation
 
 from behaviour import forecast
 from learning import predict
@@ -44,6 +45,7 @@ def snapshot(data, now=None):
     return dict(now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
+                evaluation=evaluation.report(data, now, plan),
                 briefings=[briefing.cached(data, now.date() + timedelta(days=i)) for i in (0, 1)],
                 availability=data["availability"])
 

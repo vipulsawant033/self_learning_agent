@@ -52,6 +52,9 @@ def import_notice(path):
             print(f"Suggested {prediction['minutes']} minutes from {prediction['count']} "
                   f"completed {task['kind']}(s) ({prediction['subject']}). "
                   f"Actual {prediction['actual_total']} vs original {prediction['original_total']} minutes.")
+            if prediction["fallback"]:
+                print(f"Keeping original duration. The model had more error over "
+                      f"{prediction['compared']} recent tasks.")
             prompt = "Add with prediction [y], original [o], custom minutes [number] or skip [N]? "
         answer = input(prompt).strip().lower()
         if prediction and answer.isdecimal() and int(answer) > 0:
@@ -119,7 +122,10 @@ def log_work(task_id, minutes, done=False, remaining=None):
     task["remaining_minutes"] = 0 if done else max(0, task["remaining_minutes"] - minutes)
     if remaining is not None:
         task["remaining_minutes"] = remaining
-    data["history"].append(dict(task_id=task_id, kind=task["kind"],
+    logged_at = datetime.now().isoformat(timespec="minutes")
+    if not task["remaining_minutes"]:
+        task["completed_at"] = logged_at
+    data["history"].append(dict(task_id=task_id, kind=task["kind"], logged_at=logged_at,
                                 estimated_minutes=task["estimated_minutes"], actual_minutes=minutes))
     save_data(data)
     estimate = predict(data, task)
@@ -177,6 +183,7 @@ def main():
     prepare.add_argument("--today", action="store_true")
     briefing = commands.add_parser("briefing", help="Read a prepared briefing")
     briefing.add_argument("--tomorrow", action="store_true")
+    commands.add_parser("evaluate", help="Review actual results and suggested next steps")
     behaviour.add_commands(commands)
     calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
     calendar.add_argument("file", type=Path)
@@ -217,6 +224,12 @@ def main():
 
 
 def dispatch(args):
+    if args.command == "evaluate":
+        import evaluation
+        for heading, text in evaluation.report(read_data(), datetime.now()).items():
+            print(heading)
+            print("  " + text)
+        return
     if args.command == "briefing-worker":
         import briefing
         at = datetime.strptime(args.at, "%H:%M").time()

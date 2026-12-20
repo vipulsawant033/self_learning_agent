@@ -77,6 +77,8 @@ def forecast(data, now):
     # Count distinct prior days sharing a topic with today.
     similar_days = {d for dates in days.values() if now.date() in dates
                     for d in dates if d < now.date()}
+    # Evaluate first forecasts only. Count one outcome per observed day.
+    past = sorted(outcomes(data, now.date()), key=lambda row: row[0]["day"])
     ranked = []
     for topic in QUESTIONS:
         history = days[topic]
@@ -99,6 +101,11 @@ def forecast(data, now):
         if votes:
             score += 0.5 * sum(votes[-5:])
             reasons.append(f"recent feedback {sum(votes[-5:]):+d}")
+        hits = [topic in seen for record, seen in past if topic in record["topics"]][-8:]
+        if len(hits) >= 3 and score > 0:
+            # Cap the adjustment at 25% so context and explicit votes still matter.
+            score *= 0.75 + 0.5 * sum(hits) / len(hits)
+            reasons.append(f"matched {sum(hits)}/{len(hits)} recent observed forecasts")
         if score > 0 and (history or details[topic]):
             ranked.append((score, topic, ", ".join(reasons)))
     ranked.sort(key=lambda row: -row[0])
@@ -125,17 +132,21 @@ def predict_tomorrow(data, now):
             print("   No matching planner entries.")
 
 
-def report(data, today):
+def outcomes(data, today):
     observed = defaultdict(set)
     for event in data.get("interactions", []):
         observed[event["time"][:10]].add(event["topic"])
-    hits = total = first = 0
     for record in data.get("forecasts", []):
         day = record["day"]
         if day < today.isoformat() and observed[day]:
-            total += 1
-            first += record["topics"][0] in observed[day]
-            hits += bool(observed[day].intersection(record["topics"]))
+            yield record, observed[day]
+
+
+def report(data, today):
+    rows = list(outcomes(data, today))
+    total = len(rows)
+    first = sum(record["topics"][0] in seen for record, seen in rows)
+    hits = sum(bool(seen.intersection(record["topics"])) for record, seen in rows)
     if total:
         print(f"Observed forecast days {total} | first choice matched {first}/{total} | "
               f"any suggestion matched {hits}/{total}")

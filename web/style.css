@@ -52,3 +52,8 @@ input,select,form .primary{display:block;width:100%;margin-top:4px}
 input[type=checkbox]{display:inline;width:auto}
 @media(max-width:800px){.grid{display:block}#hero{padding:22px;background-size:66% 65%}#summary,h1{max-width:65%}section{padding:16px}nav{gap:7px}strong{font-size:16px;gap:6px}button{padding:8px}h2{font-size:18px}#days{gap:3px}}
 @media(max-width:520px){#hero{background-size:100% 106px;padding-bottom:110px}#summary,h1{max-width:100%}.week{gap:5px}.week button{padding:4px 7px}.entry{gap:8px}}
+.evaluation h2{margin-top:5px}
+.evaluation dl{margin:16px 0 0}
+.evaluation dt{font-weight:600;border-top:1px solid #e6ebe5;padding-top:12px}
+.evaluation dd{margin:4px 0 12px;color:#52685f;font-size:14px}
+.evaluation dd:last-child{margin-bottom:0}
