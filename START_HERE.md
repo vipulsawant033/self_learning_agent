@@ -1,5 +1,9 @@
 # Self-Learning Study Planner 1.0.0
 
+[Open the browser demo](https://study-planner-vipul.metricbow256.chatgpt.site/) · [Watch the walkthrough](docs/demo-script.md) · [Get the v1.0.0 ZIP and SHA-256 checksum](https://github.com/vipulsawant033/self_learning_agent/releases/tag/v1.0.0)
+
+The browser demo resets on reload. To keep your own study history, use the personal dashboard described below.
+
 ## Start in two minutes
 
 1. Install Python 3.11 or newer. Extract the entire ZIP into a writable folder.

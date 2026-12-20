@@ -1,5 +1,15 @@
 # Two-minute competition walkthrough
 
+## Try the browser demo in 30 seconds
+
+1. Open the [public ChatGPT Sites demo](https://study-planner-vipul.metricbow256.chatgpt.site/). Tomorrow is already selected. The quiz gets 45 minutes before the meeting, leaving just 15 minutes that morning for the project.
+2. Select **Add time**, keep **Available to study** and the selected date, and enter **13:00–13:45**. Save. The header changes to **All work fits your schedule**. The meeting and lecture stay in place.
+3. Open **Ask planner** → **Try sample notes** and ask “What is entropy?” Check the references to lines 2 and 3 of `trees.md`. Reload to reset the synthetic data.
+
+![The browser demo adds a study window, recalculates the schedule and answers from sample notes](walkthrough.gif)
+
+## Record the full Python walkthrough
+
 Use `python planner.py demo` with the sample banner visible. Record only the demo window. Keep private notifications, account pages and real course files out of frame.
 
 | Time | Screen action | Talking point |
