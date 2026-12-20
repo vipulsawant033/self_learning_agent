@@ -3,3 +3,5 @@ __pycache__/
 study_data.json.tmp
 *.ics
 *.ics.tmp
+study-briefing-*.json
+study-briefing-*.tmp
