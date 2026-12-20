@@ -1,4 +1,6 @@
 import json
+import os
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 
@@ -20,6 +22,15 @@ def read_data():
 
 def save_data(data):
     """Write the complete planner state as formatted JSON."""
-    temp = DATA_FILE.with_suffix(".json.tmp")
-    temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    temp.replace(DATA_FILE)
+    payload = json.dumps(data, indent=2, allow_nan=False) + "\n"
+    temp = NamedTemporaryFile(mode="w", encoding="utf-8", dir=DATA_FILE.parent,
+                              prefix="study_data-", suffix=".tmp", delete=False)
+    path = Path(temp.name)
+    try:
+        with temp:
+            temp.write(payload)
+            temp.flush()
+            os.fsync(temp.fileno())
+        path.replace(DATA_FILE)
+    finally:
+        path.unlink(missing_ok=True)
