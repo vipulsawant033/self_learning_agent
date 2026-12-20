@@ -77,3 +77,29 @@ class BriefingTests(unittest.TestCase):
         self.assertEqual(view["briefings"][1]["day"], (date.today()+timedelta(days=1)).isoformat())
         self.assertEqual(storage.read_data(), self.data)
         self.assertNotIn("source", view["briefings"][1])
+
+    def test_early_preview_does_not_skip_evening(self):
+        briefing.prepare(self.now - timedelta(hours=10))
+        self.assertIn(self.day, briefing.refresh(self.now, self.now.time()))
+        self.assertEqual(briefing.cached(self.data, self.day)["prepared"], "2028-12-31T21:00")
+
+    def test_background_worker_stops_with_dashboard(self):
+        from threading import Event, Thread
+        ready = Event()
+        stop = Event()
+        original = briefing.refresh
+
+        def observe(now, at):
+            days = original(now, at)
+            ready.set()
+            return days
+
+        with patch.object(briefing, "refresh", observe):
+            thread = Thread(target=briefing.worker, args=(self.now.time(), False, stop), daemon=True)
+            thread.start()
+            try:
+                self.assertTrue(ready.wait(5))
+            finally:
+                stop.set()
+                thread.join(5)
+            self.assertFalse(thread.is_alive())

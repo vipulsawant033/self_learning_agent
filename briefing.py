@@ -15,11 +15,12 @@ def fingerprint(data):
 
 
 def build(data, now, day):
-    ranked, details = behaviour.forecast(data, now)
     if day == now.date():
         # Catch-up runs must not present tomorrow's predictions as today's.
         ranked = []
         details = behaviour.context(data, day, now)
+    else:
+        ranked, details = behaviour.forecast(data, now)
     _, left = study_planner(data, now)
     risks = [f"{t['title']} (#{t['id']}) needs {t['remaining_minutes']} more minutes by {t['due']}"
              for t in left]
@@ -102,7 +103,10 @@ def refresh(now, at):
     updated = []
     for day in days:
         existing = cached(data, day)
-        if not existing or existing["stale"]:
+        # A manual preview in the morning should not suppress the evening run.
+        early = (day != now.date() and existing and
+                 existing["prepared"] < datetime.combine(now.date(), at).isoformat(timespec="minutes"))
+        if not existing or existing["stale"] or early:
             prepare(now, today=day == now.date())
             updated.append(day)
     return updated
