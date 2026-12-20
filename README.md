@@ -6,6 +6,12 @@ This project grew out of balancing a full-time software development job with a B
 
 **Project stage** — Local Python dashboard and CLI for the GeeksforGeeks Build with Codex competition. The four agents are rule-based Python functions. No external packages are required.
 
+## Release 1.0.0
+
+[Start here](START_HERE.md) · [Release notes](RELEASE_NOTES.md) · [Two-minute walkthrough](docs/demo-script.md) · [Submission draft](docs/submission.md)
+
+To build from a clean Git checkout, run `python build_release.py`. It packages the tracked files listed in `release-files.txt` from HEAD, then runs tests, the scheduling replay, benchmarks and HTTP checks in a temporary extraction. Successful builds write the ZIP and SHA-256 file to `dist/`. After any merge, rebuild from the exact commit selected for publication.
+
 ## Try the interactive demo
 
 Run `python planner.py demo` and open [the sample dashboard](http://127.0.0.1:8766/). It starts on tomorrow's agenda with a temporary 30-day synthetic history. Stop with Ctrl+C and restart to reset. Your regular planner records stay separate.

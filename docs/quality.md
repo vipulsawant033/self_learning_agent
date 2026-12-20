@@ -23,7 +23,7 @@ python -m coverage xml
 python -m coverage report --fail-under=80
 ```
 
-The Phase 11 local Windows run used Python 3.15.3 and passed 60 tests with 83.0% combined statement and branch coverage. The 80% floor applies to application Python as defined in [.coveragerc](../.coveragerc). It excludes tests, the benchmark driver and evidence scripts. Browser interactions, subprocess execution and optional model quality are outside this measurement. The workflow matrix needs a hosted run to establish its results.
+The Phase 11 local Windows run used Python 3.15.3 and passed 60 tests with 83.0% combined statement and branch coverage. The 80% floor applies to application Python as defined in [.coveragerc](../.coveragerc). It excludes tests, the benchmark driver and evidence scripts. Browser interactions, subprocess execution and optional model quality are outside this measurement. The [Phase 11 hosted workflow](https://github.com/vipulsawant033/self_learning_agent/actions/runs/50602122863) subsequently passed.
 
 ## What the benchmark measures
 
