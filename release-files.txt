@@ -60,4 +60,6 @@ build_release.py
 START_HERE.md
 RELEASE_NOTES.md
 docs/demo-script.md
+docs/dashboard.png
+docs/walkthrough.gif
 docs/submission.md
