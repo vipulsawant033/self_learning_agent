@@ -1,10 +1,49 @@
 # Self-Learning Study Planner
 
+[![Try live demo](https://img.shields.io/badge/Try_live_demo-087F71?style=for-the-badge)](https://study-planner-vipul.metricbow256.chatgpt.site/)
+[![Download v1.0.0 ZIP](https://img.shields.io/badge/Download_v1.0.0_ZIP-163550?style=for-the-badge)](https://github.com/vipulsawant033/self_learning_agent/releases/download/v1.0.0/study-planner-1.0.0.zip)
+
+[![CI](https://github.com/vipulsawant033/self_learning_agent/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/vipulsawant033/self_learning_agent/actions/workflows/quality.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](START_HERE.md)
+[![Coverage threshold 80%](https://img.shields.io/badge/coverage_threshold-80%25-087F71)](docs/quality.md)
+[![Release](https://img.shields.io/github/v/release/vipulsawant033/self_learning_agent)](https://github.com/vipulsawant033/self_learning_agent/releases)
+
 *“I have 90 minutes after work. What should I study tonight?”*
 
 This project grew out of balancing a full-time software development job with a BITS WILP master's in AI. A quiz might be due tomorrow, a higher-weight assignment might need several evenings, and a late meeting can take away one of those evenings. The goal is to turn course notices and available hours into a study plan that explains those trade-offs.
 
-**Project stage** — Local Python dashboard and CLI for the GeeksforGeeks Build with Codex competition. The four agents are rule-based Python functions. No external packages are required.
+## Try it in 30 seconds
+
+1. [Open the live demo on ChatGPT Sites](https://study-planner-vipul.metricbow256.chatgpt.site/). Tomorrow's quiz, meeting and lecture leave the regression project **45 minutes short** across the next two days.
+2. Choose **Add time** and keep tomorrow selected. Set **13:00–13:45** and save. Look for **All work fits your schedule**.
+3. Select **Ask planner → Try sample notes**. Ask “What is entropy?” and check the cited lines. Reload to start over.
+
+[![Synthetic dashboard showing tomorrow’s quiz, project, team meeting and lecture](docs/dashboard.png)](https://study-planner-vipul.metricbow256.chatgpt.site/)
+
+[Watch the animated walkthrough](docs/demo-script.md) · [Download the Python release and checksum](https://github.com/vipulsawant033/self_learning_agent/releases/tag/v1.0.0) · [Review the Codex evidence](CODEX_EVIDENCE_PACK.md)
+
+| Choose | What you can try | Where data lives |
+| --- | --- | --- |
+| [Browser demo](https://study-planner-vipul.metricbow256.chatgpt.site/) | A JavaScript simulation with synthetic history, scheduling and sample notes | In the current page until reload |
+| [Python dashboard and CLI](START_HERE.md) | Import notices and calendars, log study sessions, evaluate predictions and prepare briefings | Local files for personal use, temporary records in demo mode |
+
+## What the planner learns
+
+The planner compares completed work with original estimates to adjust future recommendations. It can also rank likely questions using past topics and timing. The four planning agents use Python rules and run with the standard library.
+
+```mermaid
+flowchart LR
+    N[Course notice] --> C[Course tracker]
+    C -->|Reviewed tasks| P[Priority agent]
+    C -->|Lectures| L[Lecture tracker]
+    L -->|Class times| S[Scheduling agent]
+    P -->|Ranked tasks| S
+    S --> D[Study blocks and shortfalls]
+```
+
+In a [90-minute replay](docs/evaluation-results.md), the revised schedule gave the urgent quiz **45 minutes** and the assignment **45 minutes**. The original gave all 90 to the assignment. Both left 195 minutes unfinished.
+
+On [synthetic weekly queries](docs/quality.md), the first suggestion matched **44 of 55** days versus **23 of 55** for the frequency baseline. Reversing the routine halfway reduced matches to **28 of 55**. These simulations measure scheduling and prediction behaviour only.
 
 ## Release 1.0.0
 
@@ -12,7 +51,7 @@ This project grew out of balancing a full-time software development job with a B
 
 To build from a clean Git checkout, run `python build_release.py`. It packages the tracked files listed in `release-files.txt` from HEAD, then runs tests, the scheduling replay, benchmarks and HTTP checks in a temporary extraction. Successful builds write the ZIP and SHA-256 file to `dist/`. After any merge, rebuild from the exact commit selected for publication.
 
-## Try the interactive demo
+## Run the Python demo locally
 
 Run `python planner.py demo` and open [the sample dashboard](http://127.0.0.1:8766/). It starts on tomorrow's agenda with a temporary 30-day synthetic history. Stop with Ctrl+C and restart to reset. Your regular planner records stay separate.
 
