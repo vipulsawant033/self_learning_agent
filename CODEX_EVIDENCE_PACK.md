@@ -1,0 +1,36 @@
+# Codex Evidence Pack
+## Self-Learning Study Planner
+
+**GeeksforGeeks × OpenAI · Build with Codex**
+
+A working student has a 45-minute quiz to prepare for and a four-hour assignment. The original planner spent the entire evening on the assignment. Codex helped reproduce the failure, revise the scheduling rule, test it and turn it into a replay that reviewers can run.
+
+**Start here** · [Run the demonstration](docs/deployment.md) · [See the before and after](evidence/test-results/schedule.txt) · [Inspect the repository](https://github.com/vipulsawant033/self_learning_agent)
+
+## Review guide
+
+| Official scoring area | Points | Evidence |
+| --- | ---: | --- |
+| Lifecycle coverage and depth | 30 | [Eight-stage project mapping](docs/development-lifecycle.md), [merged work](evidence/pull-requests.md) and [change history](CHANGELOG.md) |
+| Codex capability use and fit | 25 | [Request excerpts and results](evidence/prompts/README.md), [project instructions](AGENTS.md) and the concrete tool choices below |
+| Model and reasoning effort | 20 | [Observed settings and evidence limits](docs/model-selection.md) |
+| Working result and engineering craft | 15 | [Architecture](docs/architecture.md), [testing strategy](docs/testing-strategy.md), [test run](evidence/test-results/tests.txt) and [evaluation](docs/evaluation-results.md) |
+| Problem and originality | 10 | [Student scenario](docs/problem-statement.md) and [decisions with trade-offs](docs/design-decisions.md) |
+
+Weights come from the [official challenge](https://www.geeksforgeeks.org/build-with-codex-access-code). They are available points, not a self-assessment.
+
+## How Codex contributed
+
+| Development question | Capability and reason | Inspectable result |
+| --- | --- | --- |
+| Why does the quiz disappear? | Repository reading and shell execution connect the README example to the actual CLI. | [Reproducible replay](evidence/replay.py) |
+| How should split sessions affect predictions? | Code editing and tests let the planner sum actual time per completed task and keep a forecast frozen when the user overrides it. | [Effort tests](test_phase2.py) |
+| Can a student log time without using a terminal? | Browser interaction exercised a temporary dashboard record. HTTP tests check the API separately. | [Verification notes](docs/testing-strategy.md) and [PR 9](https://github.com/vipulsawant033/self_learning_agent/pull/9) |
+| Can tomorrow's information be ready after a missed evening? | A controlled clock exercises date changes and recovery without waiting overnight. | [Worker tests](test_briefing.py) |
+| Can reviewers trace each change? | Git branches, focused commits and GitHub draft PRs separate implementation decisions and checks. | [All eleven merged PRs](evidence/pull-requests.md) |
+
+## Evidence boundaries and handoff
+
+The historical results refer to the application through [Phase 7](https://github.com/vipulsawant033/self_learning_agent/tree/55caab12cd82a45aeb8ccbfc61abfa87f8c1f6d2). The Phase 8 session settings are documented separately. Earlier per-turn model and effort values remain unverified. The development conversation introduced Git instructions before Phase 5. The instructions entered version control during Phase 8.
+
+Before entering through the [official submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform), verify solo eligibility, the deadline one month from the workshop and the exact workshop stage labels. Publish the submission revision with this pack and AGENTS.md. Supply a runnable release or live URL. A localhost address works only on the reviewer's own machine after startup.

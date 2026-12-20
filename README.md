@@ -6,6 +6,12 @@ This project grew out of balancing a full-time software development job with a B
 
 **Project stage** — Local Python dashboard and CLI for the GeeksforGeeks Build with Codex competition. The four agents are rule-based Python functions. No external packages are required.
 
+## Build with Codex review
+
+[Codex Evidence Pack](CODEX_EVIDENCE_PACK.md) · [Run the demo](docs/deployment.md) · [Architecture](docs/architecture.md) · [Change history](CHANGELOG.md)
+
+Run `python -X utf8 evidence/replay.py` for a short, isolated scheduling scenario. It uses temporary data and verifies what happens when a meeting interrupts the evening. [See the original and revised schedules](evidence/test-results/schedule.txt).
+
 ## Open your personalized dashboard
 
 From the directory containing your planner data, run
