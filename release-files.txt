@@ -57,3 +57,7 @@ web/style.css
 web_chat.py
 release-files.txt
 build_release.py
+START_HERE.md
+RELEASE_NOTES.md
+docs/demo-script.md
+docs/submission.md
