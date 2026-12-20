@@ -1,0 +1,20 @@
+$ python -X utf8 evidence/replay.py --compare
+Original planner at 4f8f677
+2099-01-05T18:00–18:30  ML (#2)
+2099-01-05T18:30–19:00  ML (#2)
+2099-01-05T19:00–19:30  ML (#2)
+SHORTFALL: AI needs 45 more minutes before 2099-01-06T00:00
+SHORTFALL: ML needs 150 more minutes before 2099-01-09T00:00
+
+Current planner
+2099-01-05T18:00–18:30  AI (#1)
+2099-01-05T18:30–18:45  AI (#1)
+2099-01-05T18:45–19:15  ML (#2)
+2099-01-05T19:15–19:30  ML (#2)
+SHORTFALL: ML needs 195 more minutes before 2099-01-09T00:00
+
+After a 15-minute meeting
+2099-01-05T18:00–18:20  AI (#1)
+2099-01-05T18:35–19:00  AI (#1)
+2099-01-05T19:00–19:30  ML (#2)
+SHORTFALL: ML needs 210 more minutes before 2099-01-09T00:00

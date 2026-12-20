@@ -1,0 +1,60 @@
+$ python -X utf8 -m unittest -v
+test_feedback (test_behaviour.BehaviourTests.test_feedback) ... ok
+test_first_forecast (test_behaviour.BehaviourTests.test_first_forecast) ... ok
+test_followup (test_behaviour.BehaviourTests.test_followup) ... ok
+test_frequency (test_behaviour.BehaviourTests.test_frequency) ... ok
+test_memory (test_behaviour.BehaviourTests.test_memory) ... ok
+test_no_history (test_behaviour.BehaviourTests.test_no_history) ... ok
+test_topics (test_behaviour.BehaviourTests.test_topics) ... ok
+test_background_worker_stops_with_dashboard (test_briefing.BriefingTests.test_background_worker_stops_with_dashboard) ... Daily preparation at 21:00 local time
+Prepared briefing for 2026-12-20
+ok
+test_cli_and_clear (test_briefing.BriefingTests.test_cli_and_clear) ... ok
+test_dashboard (test_briefing.BriefingTests.test_dashboard) ... ok
+test_early_preview_does_not_skip_evening (test_briefing.BriefingTests.test_early_preview_does_not_skip_evening) ... ok
+test_missed_evening (test_briefing.BriefingTests.test_missed_evening) ... ok
+test_next_day_and_stale (test_briefing.BriefingTests.test_next_day_and_stale) ... ok
+test_two_dates (test_briefing.BriefingTests.test_two_dates) ... ok
+test_worker_before_after_and_restart (test_briefing.BriefingTests.test_worker_before_after_and_restart) ... ok
+test_all_day_and_utc (test_calendar.CalendarTests.test_all_day_and_utc) ... ok
+test_automatic_replan (test_calendar.CalendarTests.test_automatic_replan) ... ok
+test_disable_refresh (test_calendar.CalendarTests.test_disable_refresh) ... ok
+test_export (test_calendar.CalendarTests.test_export) ... ok
+test_failed_snapshot (test_calendar.CalendarTests.test_failed_snapshot) ... ok
+test_invalid_settings (test_calendar.CalendarTests.test_invalid_settings) ... ok
+test_actions (test_dashboard.DashboardTests.test_actions) ... ok
+test_empty (test_dashboard.DashboardTests.test_empty) ... ok
+test_local_server (test_dashboard.DashboardTests.test_local_server) ... 127.0.0.1 - - [20/Dec/2026 12:46:55] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [20/Dec/2026 12:46:55] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [20/Dec/2026 12:46:55] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [20/Dec/2026 12:46:55] "GET /hills.svg HTTP/1.1" 200 -
+127.0.0.1 - - [20/Dec/2026 12:46:55] code 403, message Forbidden
+127.0.0.1 - - [20/Dec/2026 12:46:55] "POST /api HTTP/1.1" 403 -
+127.0.0.1 - - [20/Dec/2026 12:46:55] "POST /api HTTP/1.1" 200 -
+127.0.0.1 - - [20/Dec/2026 12:46:55] "GET /api HTTP/1.1" 200 -
+ok
+test_snapshot (test_dashboard.DashboardTests.test_snapshot) ... ok
+test_completion_after_revised_estimate (test_evaluation.EvaluationTests.test_completion_after_revised_estimate) ... ok
+test_dashboard_matches_cli_and_distinguishes_raw_model (test_evaluation.EvaluationTests.test_dashboard_matches_cli_and_distinguishes_raw_model) ... ok
+test_deadlines_and_future_capacity (test_evaluation.EvaluationTests.test_deadlines_and_future_capacity) ... ok
+test_empty_report (test_evaluation.EvaluationTests.test_empty_report) ... ok
+test_fallback_and_recovery (test_evaluation.EvaluationTests.test_fallback_and_recovery) ... ok
+test_frozen_forecasts (test_evaluation.EvaluationTests.test_frozen_forecasts) ... ok
+test_query_reranking (test_evaluation.EvaluationTests.test_query_reranking) ... ok
+test_group_and_fallback (test_phase2.LearningTests.test_group_and_fallback) ... ok
+test_saved_forecast_and_overrides (test_phase2.LearningTests.test_saved_forecast_and_overrides) ... ok
+test_ambiguous (test_phase2.NoticeTests.test_ambiguous) ... ok
+test_dates (test_phase2.NoticeTests.test_dates) ... ok
+test_relative (test_phase2.NoticeTests.test_relative) ... ok
+test_cli (test_planner.PlannerTests.test_cli) ... ok
+test_invalid_inputs (test_planner.PlannerTests.test_invalid_inputs) ... ok
+test_mid_slot_deadline (test_planner.PlannerTests.test_mid_slot_deadline) ... ok
+test_monday (test_planner.PlannerTests.test_monday) ... ok
+test_weight_tie (test_planner.PlannerTests.test_weight_tie) ... ok
+test_windows_and_lecture (test_planner.PlannerTests.test_windows_and_lecture) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 6.651s
+
+OK
+Suggested estimate for a similar quiz: 75 minutes from 1 completed task(s) (all subjects).
