@@ -37,3 +37,13 @@ class DemoTests(unittest.TestCase):
             chats.respond(dict(file, file="../trees.md"))
         chats.respond(dict(session=key, clear=True))
         self.assertFalse(chats.sessions)
+
+    def test_chart_excludes_undated_work(self):
+        now = datetime(2027, 1, 1)
+        data = demo.sample(now)
+        data["history"].append(dict(actual_minutes=500))
+        chart = dashboard.analytics(data, now)
+        self.assertEqual(len(chart["days"]), 7)
+        self.assertEqual(chart["days"]["2027-01-01"], 0)
+        self.assertEqual(chart["count"], 19)
+        self.assertEqual(len(chart["errors"]), 2)

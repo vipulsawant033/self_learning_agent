@@ -11,9 +11,21 @@ import evaluation
 from web_chat import Chats
 
 from behaviour import forecast
-from learning import predict
+from learning import baseline, completed, predict
 from scheduling import parse_time, study_planner
 from storage import read_data, save_data
+
+
+def analytics(data, now):
+    days = {(now.date() - timedelta(days=i)).isoformat(): 0 for i in reversed(range(7))}
+    for row in data["history"]:
+        day = row.get("logged_at", "")[:10]
+        if day in days:
+            days[day] += row["actual_minutes"]
+    errors = [(abs(baseline(t)-actual), abs(t["prediction"]["minutes"]-actual))
+              for t, actual in completed(data) if t.get("prediction")]
+    return dict(days=days, count=len(errors),
+                errors=[round(sum(values)/len(errors), 1) for values in zip(*errors)])
 
 
 def snapshot(data, now=None):
@@ -46,6 +58,7 @@ def snapshot(data, now=None):
     return dict(demo=data.get("demo", False), now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
+                analytics=analytics(data, now),
                 evaluation=evaluation.report(data, now, plan),
                 briefings=[briefing.cached(data, now.date() + timedelta(days=i)) for i in (0, 1)],
                 availability=data["availability"])

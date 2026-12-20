@@ -67,3 +67,8 @@ input[type=checkbox]{display:inline;width:auto}
 #chatForm input{margin:0;min-width:0}
 #chatForm button{width:auto;margin:0}
 @media(max-width:600px){nav{flex-wrap:wrap;height:auto;padding:10px 0}nav strong{width:100%}#ask{margin-right:auto}}
+#activity{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin:20px 0 26px;color:#516859;font-size:13px}
+#activity b{display:block}
+#activity progress{display:block;writing-mode:vertical-lr;direction:rtl;width:18px;height:85px;margin:6px auto}
+#errors label:first-child progress{accent-color:#bd7430}
+#errors progress{display:block;margin-top:6px}
