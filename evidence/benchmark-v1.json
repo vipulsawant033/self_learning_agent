@@ -1,0 +1,33 @@
+{
+  "dataset": "synthetic-v1",
+  "effort_consistent": {
+    "fallbacks": 0,
+    "original_mae": 20.13,
+    "recommended_mae": 2.69,
+    "tasks": 39
+  },
+  "effort_shift": {
+    "fallbacks": 15,
+    "original_mae": 14.62,
+    "recommended_mae": 3.51,
+    "tasks": 39
+  },
+  "query_shift": {
+    "any_hits": 47,
+    "days": 55,
+    "first_hits": 28,
+    "frequency_hits": 23
+  },
+  "query_weekly": {
+    "any_hits": 51,
+    "days": 55,
+    "first_hits": 44,
+    "frequency_hits": 23
+  },
+  "schedule": {
+    "input_order_total": 195,
+    "input_order_urgent_shortfall": 45,
+    "planner_total": 195,
+    "planner_urgent_shortfall": 0
+  }
+}
