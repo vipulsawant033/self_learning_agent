@@ -8,11 +8,24 @@ from threading import Event, Lock, Thread
 
 import briefing
 import evaluation
+from web_chat import Chats
 
 from behaviour import forecast
-from learning import predict
+from learning import baseline, completed, predict
 from scheduling import parse_time, study_planner
 from storage import read_data, save_data
+
+
+def analytics(data, now):
+    days = {(now.date() - timedelta(days=i)).isoformat(): 0 for i in reversed(range(7))}
+    for row in data["history"]:
+        day = row.get("logged_at", "")[:10]
+        if day in days:
+            days[day] += row["actual_minutes"]
+    errors = [(abs(baseline(t)-actual), abs(t["prediction"]["minutes"]-actual))
+              for t, actual in completed(data) if t.get("prediction")]
+    return dict(days=days, count=len(errors),
+                errors=[round(sum(values)/len(errors), 1) for values in zip(*errors)])
 
 
 def snapshot(data, now=None):
@@ -42,9 +55,10 @@ def snapshot(data, now=None):
         for window in data.get(key, []):
             events.append(dict(start=window["start"], end=window["end"], kind="busy", title="Busy"))
     ranked, details = forecast(data, now)
-    return dict(now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
+    return dict(demo=data.get("demo", False), now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
+                analytics=analytics(data, now),
                 evaluation=evaluation.report(data, now, plan),
                 briefings=[briefing.cached(data, now.date() + timedelta(days=i)) for i in (0, 1)],
                 availability=data["availability"])
@@ -111,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_content(json.dumps(snapshot(read_data())).encode(), "application/json")
             except (ValueError, OSError, KeyError, TypeError, OverflowError):
                 return self.send_content(b"Check study_data.json and reload.", "text/plain", 500)
-        assets = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
+        assets = {"/chat.js": ("chat.js", "text/javascript"), "/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
                   "/app.js": ("app.js", "text/javascript"), "/hills.svg": ("hills.svg", "image/svg+xml")}
         if self.path not in assets:
             return self.send_error(404)
@@ -120,14 +134,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if (self.headers.get("Host") != self.host or self.headers.get("Origin") != "http://" + self.host
-                or self.path != "/api" or self.headers.get("Content-Type") != "application/json"):
+                or self.path not in ("/api", "/chat") or self.headers.get("Content-Type") != "application/json"):
             return self.send_error(403)
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 16384:
+            if not 0 < length <= (2800000 if self.path == "/chat" else 16384):
                 raise ValueError("Invalid request size")
             body = json.loads(self.rfile.read(length))
             with self.write_lock:
+                if self.path == "/chat":
+                    result = self.server.chats.respond(body)
+                    return self.send_content(json.dumps(result).encode(), "application/json")
                 change(body)
         except (ValueError, OSError, KeyError, TypeError, AttributeError, OverflowError) as exc:
             return self.send_content(str(exc).encode(), "text/plain", 400)
@@ -136,6 +153,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve(port, brief_at=None):
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
+        server.chats = Chats()
         stop = Event()
         if brief_at is not None:
             thread = Thread(target=briefing.worker, args=(brief_at, False, stop), daemon=True)

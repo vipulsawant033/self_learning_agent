@@ -57,3 +57,18 @@ input[type=checkbox]{display:inline;width:auto}
 .evaluation dt{font-weight:600;border-top:1px solid #e6ebe5;padding-top:12px}
 .evaluation dd{margin:4px 0 12px;color:#52685f;font-size:14px}
 .evaluation dd:last-child{margin-bottom:0}
+[hidden]{display:none!important}
+#chat{width:min(580px,96%);overflow-wrap:anywhere}
+#messages{max-height:38vh;overflow:auto;margin-bottom:16px;white-space:pre-wrap}
+#messages div{padding:12px 15px;border-radius:14px;margin:8px 0}
+#messages .mine{background:#205d4b;color:white;width:fit-content;margin-left:auto}
+.reply,#demo{background:#e5f1e7}
+#demo{padding:12px 18px;border-radius:12px}
+#chatForm input{margin:0;min-width:0}
+#chatForm button{width:auto;margin:0}
+@media(max-width:600px){nav{flex-wrap:wrap;height:auto;padding:10px 0}nav strong{width:100%}#ask{margin-right:auto}}
+#activity{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin:20px 0 26px;color:#516859;font-size:13px}
+#activity b{display:block}
+#activity progress{display:block;writing-mode:vertical-lr;direction:rtl;width:18px;height:85px;margin:6px auto}
+#errors label:first-child progress{accent-color:#bd7430}
+#errors progress{display:block;margin-top:6px}

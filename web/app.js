@@ -7,6 +7,7 @@ const short = d => fmt(d,{month:"short",day:"numeric"});
 const key = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 const shift = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const questions = {plan:"When should I study?", lectures:"Which lectures are scheduled?", deadlines:"What’s due soon?", revision:"What should I revise?", progress:"How much have I completed?"};
+let selectedDemo = false;
 let data, selected, pending, action;
 
 async function load() {
@@ -23,6 +24,11 @@ async function load() {
   }
 }
 function render() {
+  $("demo").hidden = !data.demo;
+  if (!selectedDemo && data.demo) {
+    selected = shift(new Date(data.now), 1);
+    selectedDemo = true;
+  }
   const now = new Date(data.now);
   pending = data.tasks.filter(t=>t.remaining);
   const done = data.tasks.length-pending.length;
@@ -31,7 +37,7 @@ function render() {
   $("hello").textContent = "Good " + (now.getHours()<12?"morning":now.getHours()<17?"afternoon":"evening") + (data.name?", "+data.name:"");
   $("profile").textContent = data.name ? data.name.slice(0,2).toUpperCase() : "Me";
   $("summary").textContent = !pending.length ? (done?"All tasks complete.":"Add your first task and set aside time to study.") :
-    pending.length+" open task"+(pending.length===1?"":"s")+" · "+(risk?risk+" need more study time":"All work fits your schedule");
+    pending.length+" open task"+(pending.length===1?"":"s")+" · "+(risk?risk+(risk===1?" needs":" need")+" more study time":"All work fits your schedule");
   $("count").textContent = pending.length;
   $("progress").textContent = done+" of "+data.tasks.length+" tasks complete · "+pending.reduce((s,t)=>s+t.remaining,0)+" min left";
   $("bar").max = data.tasks.length||1;
@@ -44,6 +50,17 @@ function render() {
   $("forecast").innerHTML = data.forecasts.map(f=>`<details><summary>${questions[f.topic]}</summary>
     <p>${escapeText(f.reason)}</p>${f.lines.map(l=>"<div>"+escapeText(l)+"</div>").join("")}</details>`).join("") ||
     "<p>Add upcoming work or record questions with the planner CLI to start seeing suggestions.</p>";
+  const {days, count, errors} = data.analytics;
+  const values = Object.values(days);
+  $("studyTotal").textContent = values.reduce((a,b)=>a+b,0)+" minutes logged";
+  $("activity").innerHTML = Object.entries(days).map(([date,value]) =>
+    `<div><b>${value}</b><progress aria-label="${date} minutes" value="${value}" max="${Math.max(1,...values)}"></progress>${fmt(new Date(date+"T12:00"),{weekday:"short"})}</div>`
+  ).join("");
+  $("samples").textContent = count ? "Average miss across "+count+" completed tasks · lower is better" :
+    "Complete a task with a saved prediction to compare estimates.";
+  $("errors").innerHTML = errors.map((v,i) =>
+    `<label>${i?"Predicted":"Original"} · ${v} min<progress value="${v}" max="${Math.max(1,...errors)}"></progress></label>`
+  ).join("");
   const metrics = $("evaluation");
   metrics.replaceChildren();
   for (const [label, description] of Object.entries(data.evaluation)) {

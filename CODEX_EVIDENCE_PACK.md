@@ -7,6 +7,10 @@ A working student has a 45-minute quiz to prepare for and a four-hour assignment
 
 **Start here** · [Run the demonstration](docs/deployment.md) · [See the before and after](evidence/test-results/schedule.txt) · [Inspect the repository](https://github.com/vipulsawant033/self_learning_agent)
 
+## Interactive demonstration
+
+Run `python planner.py demo` and follow the [sample dashboard walkthrough](README.md#try-the-interactive-demo). The temporary history and sample notes are synthetic. [Demo checks](test_demo.py) cover isolation, deadline risk, attachment sessions and chart inputs.
+
 ## Review guide
 
 | Official scoring area | Points | Evidence |
