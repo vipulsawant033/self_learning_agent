@@ -32,7 +32,17 @@ def predict(data, task):
     group = matches or samples
     actual_total = sum(actual for _, actual in group)
     original_total = sum(baseline(t) for t, _ in group)
-    return dict(minutes=max(1, round(baseline(task) * actual_total / original_total)),
+    candidate = max(1, round(baseline(task) * actual_total / original_total))
+    # Import order can differ from completion order. Use each task's final log.
+    order = {h["task_id"]: i for i, h in enumerate(data["history"]) if "task_id" in h}
+    evaluated = [(t, actual) for t, actual in group if t.get("prediction")]
+    recent = sorted(evaluated, key=lambda row: order[row[0]["id"]])[-8:]
+    original_error = sum(abs(baseline(t) - actual) for t, actual in recent)
+    model_error = sum(abs(t["prediction"].get("candidate", t["prediction"]["minutes"]) - actual)
+                      for t, actual in recent)
+    fallback = len(recent) >= 3 and model_error > original_error
+    return dict(minutes=baseline(task) if fallback else candidate, candidate=candidate,
+                fallback=fallback, compared=len(recent),
                 subject=subject if matches else "all subjects", count=len(group),
                 actual_total=actual_total, original_total=original_total)
 

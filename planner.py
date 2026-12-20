@@ -52,6 +52,9 @@ def import_notice(path):
             print(f"Suggested {prediction['minutes']} minutes from {prediction['count']} "
                   f"completed {task['kind']}(s) ({prediction['subject']}). "
                   f"Actual {prediction['actual_total']} vs original {prediction['original_total']} minutes.")
+            if prediction["fallback"]:
+                print(f"Keeping original duration. The model had more error over "
+                      f"{prediction['compared']} recent tasks.")
             prompt = "Add with prediction [y], original [o], custom minutes [number] or skip [N]? "
         answer = input(prompt).strip().lower()
         if prediction and answer.isdecimal() and int(answer) > 0:

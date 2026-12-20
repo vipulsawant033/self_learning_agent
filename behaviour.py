@@ -77,6 +77,8 @@ def forecast(data, now):
     # Count distinct prior days sharing a topic with today.
     similar_days = {d for dates in days.values() if now.date() in dates
                     for d in dates if d < now.date()}
+    # Evaluate first forecasts only. Count one outcome per observed day.
+    past = sorted(outcomes(data, now.date()), key=lambda row: row[0]["day"])
     ranked = []
     for topic in QUESTIONS:
         history = days[topic]
@@ -99,6 +101,11 @@ def forecast(data, now):
         if votes:
             score += 0.5 * sum(votes[-5:])
             reasons.append(f"recent feedback {sum(votes[-5:]):+d}")
+        hits = [topic in seen for record, seen in past if topic in record["topics"]][-8:]
+        if len(hits) >= 3 and score > 0:
+            # Cap the adjustment at 25% so context and explicit votes still matter.
+            score *= 0.75 + 0.5 * sum(hits) / len(hits)
+            reasons.append(f"matched {sum(hits)}/{len(hits)} recent observed forecasts")
         if score > 0 and (history or details[topic]):
             ranked.append((score, topic, ", ".join(reasons)))
     ranked.sort(key=lambda row: -row[0])

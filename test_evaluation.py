@@ -61,3 +61,33 @@ class EvaluationTests(unittest.TestCase):
         self.assertNotIn("0/0", str(evaluation.report(self.data, self.now)))
         self.task(due="2026-12-22T08:00")
         self.assertIn("60 more minutes", evaluation.report(self.data, self.now)["Next steps"])
+
+    def test_fallback_and_recovery(self):
+        from learning import predict
+        target = self.task()
+        for i in range(3):
+            task = self.task(0, prediction=dict(minutes=120))
+            self.data["history"].append(dict(task_id=task["id"], actual_minutes=70))
+            result = predict(self.data, target)
+            self.assertEqual(result["fallback"], i == 2)
+        self.assertEqual(result["minutes"], 60)
+        self.assertEqual(result["candidate"], 70)
+        for _ in range(8):
+            task = self.task(0, prediction=result)
+            self.data["history"].append(dict(task_id=task["id"], actual_minutes=70))
+            result = predict(self.data, target)
+        self.assertFalse(result["fallback"])
+        self.assertEqual(result["minutes"], 70)
+        self.assertEqual(result["compared"], 8)
+
+    def test_query_reranking(self):
+        from behaviour import forecast
+        self.data.update(forecasts=[], interactions=[])
+        for day in ["2026-12-15", "2026-12-16", "2026-12-17"]:
+            self.data["forecasts"].append(dict(day=day, topics=["plan", "progress"]))
+            self.data["interactions"].append(dict(time=day+"T10:00", topic="progress"))
+        self.data["interactions"].append(dict(time="2026-12-21T09:00", topic="plan"))
+        rows, _ = forecast(self.data, self.now)
+        self.assertIn("matched 3/3", rows[0][2])
+        self.assertIn("matched 0/3", rows[1][2])
+        self.assertEqual(rows[1][0], 0.75)
