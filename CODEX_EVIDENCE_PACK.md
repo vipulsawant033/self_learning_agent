@@ -11,6 +11,10 @@ A working student has a 45-minute quiz to prepare for and a four-hour assignment
 
 Run `python planner.py demo` and follow the [sample dashboard walkthrough](README.md#try-the-interactive-demo). The temporary history and sample notes are synthetic. [Demo checks](test_demo.py) cover isolation, deadline risk, attachment sessions and chart inputs.
 
+## Engineering verification
+
+[Phase 11 quality checks](docs/quality.md) include a 60-test local run and [synthetic comparisons](evidence/benchmark-v1.json) for effort, routine changes and scheduling. The earlier 43-test log remains the historical Phase 7 snapshot.
+
 ## Review guide
 
 | Official scoring area | Points | Evidence |

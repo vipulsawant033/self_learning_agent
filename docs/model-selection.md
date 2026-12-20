@@ -30,3 +30,13 @@ The observed chat setting was `gpt-6.3-astra` with `low` effort. The task was to
 - `4ed8cb9` adds study and prediction error charts. The browser showed 300 synthetic minutes across seven days and 19 comparable completed tasks. These values do not measure real student outcomes.
 
 All 54 Python tests passed. Both browser scripts passed Node syntax checks.
+
+## Phase 11 update
+
+The observed session setting was `gpt-6.3-astra` with `low` effort. The task was to verify engineering quality and adaptive behavior. Deterministic synthetic sequences allow before-and-after comparisons without publishing personal records. A fixed machine-speed threshold would be unreliable across hosted runners.
+
+- `899f226` tests legacy state and failed storage writes while retaining the existing JSON format.
+- `f1a2e0e` compares predictions with simple baselines using previously observed data only.
+- `cc1596f` defines the CI matrix and coverage gate. Local checks passed and the workflow YAML parsed. Hosted execution remains unverified.
+
+[Reproduction steps and limitations](quality.md)
