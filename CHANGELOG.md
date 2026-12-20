@@ -4,6 +4,7 @@ These milestones describe development history. They are not versioned releases.
 
 | Milestone | What changed |
 | --- | --- |
+| Phase 10 · Interactive demo | Disposable sample dashboard, cited chat, attachments and study charts. |
 | Phase 9 · Document chat | Session-based planner questions, cited excerpts, revision prompts and optional PDF and Ollama support. |
 | Phase 8 · Competition evidence | Project instructions, lifecycle and model records, a historical scheduling replay, verification output and a reviewer walkthrough. |
 | Phase 7 · Evaluation | Saved completion times, deadline and coverage metrics, estimate fallback and topic ranking adjustments. |

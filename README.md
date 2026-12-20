@@ -6,6 +6,17 @@ This project grew out of balancing a full-time software development job with a B
 
 **Project stage** — Local Python dashboard and CLI for the GeeksforGeeks Build with Codex competition. The four agents are rule-based Python functions. No external packages are required.
 
+## Try the interactive demo
+
+Run `python planner.py demo` and open [the sample dashboard](http://127.0.0.1:8766/). It starts on tomorrow's agenda with a temporary 30-day synthetic history. Stop with Ctrl+C and restart to reset. Your regular planner records stay separate.
+
+1. Notice the 45-minute shortage on the regression project. Add availability tomorrow from 13:00 to 13:45 to make the remaining work fit.
+2. Open **Ask planner** and ask “What is due tomorrow?” The deadlines view covers three days starting tomorrow.
+3. Select **Try sample notes**, ask “What is entropy?” and then “Quiz me on that”. Check the line citations and use **Clear chat** to remove the session.
+4. Review the seven-day chart of dated work logs and the average error bars for completed tasks with saved predictions. These synthetic results illustrate the interface only.
+
+**Attach notes** accepts one trusted UTF-8 text, Markdown or text-based PDF file up to 2 MB. PDFs require optional `pypdf`. A new attachment replaces the current one. The local server removes the temporary file after extraction and keeps excerpts in memory until cleared, evicted or stopped. The server expires idle sessions on the next chat request after 30 minutes and holds up to eight sessions. Closing the dialog alone keeps the chat. Browser chat uses local retrieval, with optional Ollama available through the CLI. Planner topic tracking follows the CLI setting.
+
 ## Build with Codex review
 
 [Codex Evidence Pack](CODEX_EVIDENCE_PACK.md) · [Run the demo](docs/deployment.md) · [Architecture](docs/architecture.md) · [Change history](CHANGELOG.md)

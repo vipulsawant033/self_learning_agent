@@ -20,3 +20,13 @@ The active chat settings observed during document chat development were `gpt-6.3
 - `d2787a3` added cited document search. A temporary two-page synthetic PDF was read successfully with pypdf and retained both page references.
 - `85876b2` introduced terminal conversations. Model success and failure were simulated. No live Ollama model was installed for generation quality checks.
 - `f60b07d` tested session behavior and page numbering. All 50 tests passed with Python 3.15.3. The archived 43-test run covers the earlier Phase 7 application.
+
+## Phase 10 update
+
+The observed chat setting was `gpt-6.3-astra` with `low` effort. The task was to demonstrate personalization without collecting a month of private history. A temporary directory keeps sample edits separate from the working planner. The dashboard uses local excerpts so the demonstration can run without a model download.
+
+- `1de8a7b` isolates a 30-day synthetic scenario and verifies cleanup.
+- `3d5c85d` connects the dashboard to local chat. Browser checks exercised sample notes, line citations, a follow-up quiz, clearing chat and a deadline question. Attachment parsing was tested with temporary Markdown data.
+- `4ed8cb9` adds study and prediction error charts. The browser showed 300 synthetic minutes across seven days and 19 comparable completed tasks. These values do not measure real student outcomes.
+
+All 54 Python tests passed. Both browser scripts passed Node syntax checks.
