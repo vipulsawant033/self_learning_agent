@@ -67,3 +67,13 @@ class BriefingTests(unittest.TestCase):
                 planner.main()
         self.assertFalse(list(storage.DATA_FILE.parent.glob("study-briefing-*.json")))
         self.assertEqual(storage.read_data(), self.data)
+
+    def test_dashboard(self):
+        import dashboard
+        from datetime import date
+        dashboard.change({"action": "prepare-tomorrow"})
+        view = dashboard.snapshot(self.data)
+        self.assertIsNone(view["briefings"][0])
+        self.assertEqual(view["briefings"][1]["day"], (date.today()+timedelta(days=1)).isoformat())
+        self.assertEqual(storage.read_data(), self.data)
+        self.assertNotIn("source", view["briefings"][1])

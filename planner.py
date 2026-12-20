@@ -169,6 +169,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     dashboard = commands.add_parser("dashboard", help="Serve the local study dashboard")
     dashboard.add_argument("--port", type=int, default=8765)
+    dashboard.add_argument("--brief-at", help="Run the briefing worker alongside the dashboard (HH:MM)")
     worker = commands.add_parser("briefing-worker", help="Keep daily briefings ready locally")
     worker.add_argument("--at", default="21:00", help="Local preparation time HH:MM")
     worker.add_argument("--once", action="store_true", help="Check once for an external scheduler")
@@ -234,7 +235,7 @@ def dispatch(args):
         return
     if args.command == "dashboard":
         from dashboard import serve
-        return serve(args.port)
+        return serve(args.port, datetime.strptime(args.brief_at, "%H:%M").time() if args.brief_at else None)
     if args.command in ("ask", "tomorrow", "feedback", "query-accuracy", "memory"):
         data = read_data()
         if behaviour.handle(data, args, datetime.now()):

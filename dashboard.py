@@ -4,7 +4,9 @@ from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from threading import Lock
+from threading import Event, Lock, Thread
+
+import briefing
 
 from behaviour import forecast
 from learning import predict
@@ -42,6 +44,7 @@ def snapshot(data, now=None):
     return dict(now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
+                briefings=[briefing.cached(data, now.date() + timedelta(days=i)) for i in (0, 1)],
                 availability=data["availability"])
 
 
@@ -51,6 +54,9 @@ WEB = Path(__file__).with_name("web")
 def change(body):
     import planner
     action = body["action"]
+    if action in ("prepare-today", "prepare-tomorrow"):
+        briefing.prepare(today=action == "prepare-today")
+        return
     if action in ("availability", "busy"):
         planner.add_window(action, body["start"], body["end"])
         return
@@ -126,10 +132,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send_content(b"{}", "application/json")
 
 
-def serve(port):
+def serve(port, brief_at=None):
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
+        stop = Event()
+        if brief_at is not None:
+            thread = Thread(target=briefing.worker, args=(brief_at, False, stop), daemon=True)
+            thread.start()
         print(f"Open http://127.0.0.1:{server.server_port} (Ctrl+C to stop)", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            stop.set()
+            if brief_at is not None:
+                thread.join()

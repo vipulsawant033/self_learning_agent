@@ -44,6 +44,7 @@ function render() {
   $("forecast").innerHTML = data.forecasts.map(f=>`<details><summary>${questions[f.topic]}</summary>
     <p>${escapeText(f.reason)}</p>${f.lines.map(l=>"<div>"+escapeText(l)+"</div>").join("")}</details>`).join("") ||
     "<p>Add upcoming work or record questions with the planner CLI to start seeing suggestions.</p>";
+  renderBriefings();
   week();
 }
 function events(day) {
@@ -114,3 +115,59 @@ form.onsubmit=async e=>{
   finally{$("submit").disabled=false}
 };
 load();
+
+function renderBriefings() {
+  const box = $("briefings");
+  box.replaceChildren();
+  data.briefings.forEach((record, index) => {
+    const day = index ? "Tomorrow" : "Today";
+    const row = document.createElement("div");
+    row.className = "entry";
+    const info = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = day;
+    const status = document.createElement("span");
+    status.textContent = !record ? "Not prepared" : record.stale ? "Planner changed · refresh needed" :
+      "Prepared " + record.prepared.replace("T", " at ");
+    info.append(title, status);
+    const button = document.createElement("button");
+    button.textContent = record ? "Refresh" : "Prepare";
+    button.setAttribute("aria-label", button.textContent + " briefing for " + day);
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        const res = await fetch("/api", {method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({action:"prepare-" + day.toLowerCase()})});
+        if (!res.ok) throw Error(await res.text());
+        await load();
+      } catch (err) {
+        status.textContent = err.message;
+      } finally {
+        button.disabled = false;
+      }
+    };
+    row.append(info, button);
+    box.append(row);
+    if (!record || record.stale) return;
+    const panel = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Read briefing · " + record.day;
+    panel.append(summary);
+    function line(tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      panel.append(el);
+    }
+    for (const risk of record.risks) line("p", "Shortfall · " + risk);
+    for (const section of record.sections) {
+      line("b", section.question);
+      if (section.reason) line("span", section.reason);
+      line("p", section.lines.join(" · ") || "No matching entries.");
+    }
+    if (!record.sections.length && !record.risks.length) line("p", "No upcoming work yet.");
+    box.append(panel);
+  });
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !dialog.open) load();
+});
