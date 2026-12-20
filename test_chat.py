@@ -48,3 +48,25 @@ class DocumentTests(unittest.TestCase):
             self.assertIn("[lectures]", chat.reply("Any lectures today?"))
             self.assertIn("[lectures]", chat.reply("And tomorrow?"))
             self.assertFalse(storage.DATA_FILE.exists())
+    def test_cli(self):
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, str(Path(__file__).resolve().with_name("planner.py")),
+                                 "chat", str(self.path)], cwd=self.path.parent, text=True,
+                                input="What is entropy?\nquiz me on that\n/exit\n",
+                                capture_output=True, check=True)
+        self.assertIn("notes.md L2", result.stdout)
+        self.assertIn("Answer key", result.stdout)
+        self.assertFalse((self.path.parent/"study_data.json").exists())
+
+    def test_pdf_pages(self):
+        import sys
+        from unittest.mock import Mock, patch
+        pdf = self.path.with_suffix(".pdf")
+        pdf.write_bytes(b"fixture")
+        reader = Mock()
+        reader.PdfReader.return_value.pages = [Mock(), Mock()]
+        reader.PdfReader.return_value.pages[0].extract_text.return_value = ""
+        reader.PdfReader.return_value.pages[1].extract_text.return_value = "Entropy"
+        with patch.dict(sys.modules, {"pypdf": reader}):
+            self.assertEqual(passages(pdf), [("notes.pdf p2", "Entropy")])

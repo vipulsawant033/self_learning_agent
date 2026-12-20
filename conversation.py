@@ -1,4 +1,4 @@
-"""Read-only conversations. Only explicit planner questions can record topics."""
+"""Document sessions and opt-in planner topic tracking."""
 import json
 import re
 from datetime import datetime, timedelta
@@ -67,7 +67,7 @@ class Conversation:
         if question == "/reset":
             self.focus, self.previous = [], ""
             return "Document focus cleared."
-        if summary and not words(question):
+        if summary and not words(question) and not (self.focus and re.search(r"\b(it|that|this)\b", question, re.I)):
             # Pick representative sentences using recurring content terms.
             from collections import Counter
             common = Counter(w for _, line in self.rows for w in sorted(words(line)))

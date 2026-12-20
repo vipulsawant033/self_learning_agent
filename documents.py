@@ -39,7 +39,7 @@ def passages(filename):
 
 STOP = set("a an the is are in of and or for to do does what how why when who me my about "
            "from tell please explain more it that this on i can you notes summarize summary "
-           "give make practice questions quiz with generate".split())
+           "give make practice questions quiz with generate these those them document file key points summarise".split())
 
 
 def words(text):
