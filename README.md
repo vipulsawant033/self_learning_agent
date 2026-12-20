@@ -17,6 +17,10 @@ Run `python planner.py demo` and open [the sample dashboard](http://127.0.0.1:87
 
 **Attach notes** accepts one trusted UTF-8 text, Markdown or text-based PDF file up to 2 MB. PDFs require optional `pypdf`. A new attachment replaces the current one. The local server removes the temporary file after extraction and keeps excerpts in memory until cleared, evicted or stopped. The server expires idle sessions on the next chat request after 30 minutes and holds up to eight sessions. Closing the dialog alone keeps the chat. Browser chat uses local retrieval, with optional Ollama available through the CLI. Planner topic tracking follows the CLI setting.
 
+## Engineering checks
+
+Run `python benchmark.py` for reproducible synthetic comparisons. See [quality checks and benchmarks](docs/quality.md) for the test matrix, coverage threshold, results and limitations.
+
 ## Build with Codex review
 
 [Codex Evidence Pack](CODEX_EVIDENCE_PACK.md) · [Run the demo](docs/deployment.md) · [Architecture](docs/architecture.md) · [Change history](CHANGELOG.md)

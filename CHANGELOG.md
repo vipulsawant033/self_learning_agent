@@ -4,6 +4,7 @@ These milestones describe development history. They are not versioned releases.
 
 | Milestone | What changed |
 | --- | --- |
+| Phase 11 · Engineering quality | Failure-safe writes, synthetic benchmarks, CI matrix and coverage reports. |
 | Phase 10 · Interactive demo | Disposable sample dashboard, cited chat, attachments and study charts. |
 | Phase 9 · Document chat | Session-based planner questions, cited excerpts, revision prompts and optional PDF and Ollama support. |
 | Phase 8 · Competition evidence | Project instructions, lifecycle and model records, a historical scheduling replay, verification output and a reviewer walkthrough. |

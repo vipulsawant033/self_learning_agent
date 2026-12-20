@@ -5,3 +5,9 @@ study_data.json.tmp
 *.ics.tmp
 study-briefing-*.json
 study-briefing-*.tmp
+study_data-*.tmp
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.venv/

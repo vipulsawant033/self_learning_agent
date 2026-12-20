@@ -1,0 +1,12 @@
+[run]
+branch = True
+source = .
+omit =
+    test_*.py
+    evidence/*
+    benchmark.py
+    .venv/*
+
+[report]
+show_missing = True
+precision = 1
