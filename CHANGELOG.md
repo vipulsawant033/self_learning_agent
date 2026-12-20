@@ -4,6 +4,7 @@ These milestones describe development history. They are not versioned releases.
 
 | Milestone | What changed |
 | --- | --- |
+| Phase 9 · Document chat | Session-based planner questions, cited excerpts, revision prompts and optional PDF and Ollama support. |
 | Phase 8 · Competition evidence | Project instructions, lifecycle and model records, a historical scheduling replay, verification output and a reviewer walkthrough. |
 | Phase 7 · Evaluation | Saved completion times, deadline and coverage metrics, estimate fallback and topic ranking adjustments. |
 | Phase 6 · Briefings | Evening worker, stale-data detection, missed-run recovery and dashboard access. |

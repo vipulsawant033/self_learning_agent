@@ -184,6 +184,10 @@ def main():
     briefing = commands.add_parser("briefing", help="Read a prepared briefing")
     briefing.add_argument("--tomorrow", action="store_true")
     commands.add_parser("evaluate", help="Review actual results and suggested next steps")
+    chat = commands.add_parser("chat", help="Ask about local notes or your planner")
+    chat.add_argument("files", nargs="*")
+    chat.add_argument("--question", help="Ask once and exit")
+    chat.add_argument("--model", help="Use an installed Ollama model for document questions")
     behaviour.add_commands(commands)
     calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
     calendar.add_argument("file", type=Path)
@@ -224,6 +228,9 @@ def main():
 
 
 def dispatch(args):
+    if args.command == "chat":
+        import conversation
+        return conversation.run(args)
     if args.command == "evaluate":
         import evaluation
         for heading, text in evaluation.report(read_data(), datetime.now()).items():

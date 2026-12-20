@@ -12,6 +12,23 @@ This project grew out of balancing a full-time software development job with a B
 
 Run `python -X utf8 evidence/replay.py` for a short, isolated scheduling scenario. It uses temporary data and verifies what happens when a meeting interrupts the evening. [See the original and revised schedules](evidence/test-results/schedule.txt).
 
+## Chat with your planner and documents
+
+Run `python planner.py chat` and try “Which lectures today?” followed by “And tomorrow?”. With no documents the chat uses the existing five planner topics. The planner understands today and tomorrow. Enable topic tracking only if desired.
+
+For a local document session, use one or more trusted UTF-8 text or Markdown files. Try this from the repository root.
+
+```sh
+python planner.py chat docs/problem-statement.md
+```
+
+Ask “What happens to the quiz preparation?” or “Explain assignment shortage”. Follow with “quiz me on that” for fill-in-the-blank practice, or “summary” for key excerpts. Use `/reset` to clear document focus, `/planner What is due tomorrow?` for live planner records and `/exit` to finish. For a single search run `python planner.py chat README.md --question "calendar"`.
+
+- The standard-library mode ranks passages by keyword overlap weighted toward distinctive terms. It quotes up to four excerpts with file and line or page references. Follow-ups can reuse the last passage set. The default summary selects excerpts using recurring terms. It can miss paraphrases.
+- For text-based PDFs install `python -m pip install pypdf` in your environment. Scans need OCR first. The input limit is 20 MB per file. Use distinct filenames to make citations unambiguous.
+- For generated document answers, start Ollama with a downloaded local model and append `--model MODEL_NAME` using its installed name. The client sends the question, previous document question and retrieved excerpts to 127.0.0.1 port 11434. Check the server's privacy settings before using sensitive notes. If unavailable, the CLI shows local excerpts. Verify generated claims against the printed sources.
+- Documents stay in session memory. The planner does not save the chat transcript or create tasks from the files. Planner queries can record topic and time when tracking is enabled. Shell history can retain command arguments.
+
 ## Open your personalized dashboard
 
 From the directory containing your planner data, run
