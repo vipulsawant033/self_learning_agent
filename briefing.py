@@ -91,3 +91,41 @@ def display(record):
             print("  ", section["reason"])
         for line in section["lines"] or ["No matching planner entries."]:
             print("  ", line)
+
+
+def refresh(now, at):
+    """Catch up on startup, then prepare tomorrow from the configured time."""
+    data = storage.read_data()
+    days = [now.date()]
+    if now.time() >= at:
+        days.append(now.date() + timedelta(days=1))
+    updated = []
+    for day in days:
+        existing = cached(data, day)
+        if not existing or existing["stale"]:
+            prepare(now, today=day == now.date())
+            updated.append(day)
+    return updated
+
+
+def worker(at, once=False, stop=None):
+    from threading import Event
+    import sys
+
+    stop = stop or Event()
+    print(f"Daily preparation at {at:%H:%M} local time", flush=True)
+    while not stop.is_set():
+        try:
+            for day in refresh(datetime.now(), at):
+                print(f"Prepared briefing for {day}", flush=True)
+        except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:
+            if once:
+                raise
+            print(f"Briefing failed. Retrying in one minute. {exc}", file=sys.stderr, flush=True)
+        if once or stop.wait(60):
+            return
+
+
+def clear():
+    for index in (0, 1):
+        storage.DATA_FILE.with_name(f"study-briefing-{index}.json").unlink(missing_ok=True)

@@ -169,6 +169,9 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     dashboard = commands.add_parser("dashboard", help="Serve the local study dashboard")
     dashboard.add_argument("--port", type=int, default=8765)
+    worker = commands.add_parser("briefing-worker", help="Keep daily briefings ready locally")
+    worker.add_argument("--at", default="21:00", help="Local preparation time HH:MM")
+    worker.add_argument("--once", action="store_true", help="Check once for an external scheduler")
     prepare = commands.add_parser("prepare", help="Cache tomorrow's briefing")
     prepare.add_argument("--today", action="store_true")
     briefing = commands.add_parser("briefing", help="Read a prepared briefing")
@@ -213,6 +216,14 @@ def main():
 
 
 def dispatch(args):
+    if args.command == "briefing-worker":
+        import briefing
+        at = datetime.strptime(args.at, "%H:%M").time()
+        try:
+            briefing.worker(at, args.once)
+        except KeyboardInterrupt:
+            pass
+        return
     if args.command in ("prepare", "briefing"):
         import briefing
         if args.command == "prepare":
@@ -228,6 +239,9 @@ def dispatch(args):
         data = read_data()
         if behaviour.handle(data, args, datetime.now()):
             persist(data)
+            if args.command == "memory" and args.action == "clear":
+                import briefing
+                briefing.clear()
         return
     if args.command == "import-calendar":
         import_calendar(args.file)

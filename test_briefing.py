@@ -36,3 +36,34 @@ class BriefingTests(unittest.TestCase):
         self.assertIsNotNone(briefing.cached(self.data, self.now.date()))
         self.assertIsNotNone(briefing.cached(self.data, self.day))
         self.assertIsNone(briefing.cached(self.data, self.day + timedelta(days=1)))
+
+    def test_worker_before_after_and_restart(self):
+        at = self.now.time()
+        earlier = self.now - timedelta(minutes=1)
+        self.assertEqual(briefing.refresh(earlier, at), [earlier.date()])
+        self.assertEqual(briefing.refresh(self.now, at), [self.day])
+        self.assertEqual(briefing.refresh(self.now, at), [])
+        self.assertEqual(briefing.refresh(self.now + timedelta(hours=10), at), [])
+        self.data["tasks"].clear()
+        storage.save_data(self.data)
+        self.assertEqual(briefing.refresh(self.now + timedelta(hours=10), at), [self.day])
+        self.assertEqual(briefing.cached(self.data, self.day)["risks"], [])
+
+    def test_missed_evening(self):
+        morning = self.now + timedelta(hours=10)
+        self.assertEqual(briefing.refresh(morning, self.now.time()), [self.day])
+        self.assertFalse(any(s["reason"] for s in briefing.cached(self.data, self.day)["sections"]))
+
+    def test_cli_and_clear(self):
+        import planner
+        from contextlib import redirect_stdout
+        from io import StringIO
+        with patch("sys.argv", ["planner.py", "briefing-worker", "--at", "00:00", "--once"]):
+            with redirect_stdout(StringIO()):
+                planner.main()
+        self.assertEqual(len(list(storage.DATA_FILE.parent.glob("study-briefing-*.json"))), 2)
+        with patch("sys.argv", ["planner.py", "memory", "clear", "--yes"]):
+            with redirect_stdout(StringIO()):
+                planner.main()
+        self.assertFalse(list(storage.DATA_FILE.parent.glob("study-briefing-*.json")))
+        self.assertEqual(storage.read_data(), self.data)
