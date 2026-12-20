@@ -119,7 +119,10 @@ def log_work(task_id, minutes, done=False, remaining=None):
     task["remaining_minutes"] = 0 if done else max(0, task["remaining_minutes"] - minutes)
     if remaining is not None:
         task["remaining_minutes"] = remaining
-    data["history"].append(dict(task_id=task_id, kind=task["kind"],
+    logged_at = datetime.now().isoformat(timespec="minutes")
+    if not task["remaining_minutes"]:
+        task["completed_at"] = logged_at
+    data["history"].append(dict(task_id=task_id, kind=task["kind"], logged_at=logged_at,
                                 estimated_minutes=task["estimated_minutes"], actual_minutes=minutes))
     save_data(data)
     estimate = predict(data, task)
