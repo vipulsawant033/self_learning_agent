@@ -1,5 +1,9 @@
 """Outcome metrics computed from recorded facts and frozen predictions."""
 from datetime import datetime
+from statistics import mean
+
+from behaviour import outcomes
+from learning import baseline, completed
 from scheduling import study_planner
 
 
@@ -25,3 +29,42 @@ def schedule_metrics(data, now):
                     .total_seconds() // 60 for b in plan)
     return dict(on_time=on_time, late=late, overdue=overdue, unknown=unknown,
                 assessed=on_time + late + overdue, needed=needed, scheduled=int(scheduled))
+
+
+def report(data, now):
+    result = {}
+    steps = []
+    errors = [(abs(baseline(t) - actual), abs(t["prediction"]["minutes"] - actual))
+              for t, actual in completed(data) if t.get("prediction")]
+    if errors:
+        original, predicted = map(mean, zip(*errors))
+        result["Effort"] = (f"Mean absolute error on {len(errors)} tasks in minutes. "
+                            f"Original {original:.1f}, predicted {predicted:.1f}.")
+        if predicted > original:
+            steps.append("Check estimates before accepting them. Original estimates have less error.")
+    else:
+        result["Effort"] = "No completed tasks with saved predictions yet."
+    rows = list(outcomes(data, now.date()))
+    past = sum(f["day"] < now.date().isoformat() for f in data.get("forecasts", []))
+    if rows:
+        first = sum(f["topics"][0] in seen for f, seen in rows)
+        any_hit = sum(bool(seen.intersection(f["topics"])) for f, seen in rows)
+        result["Questions"] = (f"First choice matched on {first}/{len(rows)} observed days. "
+                               f"Any suggestion matched on {any_hit}/{len(rows)}. "
+                               f"Excluded days without queries {past-len(rows)}.")
+    else:
+        result["Questions"] = "No finished forecast days with recorded questions yet."
+        steps.append("Run 'tomorrow' and record next-day questions with 'ask'.")
+    m = schedule_metrics(data, now)
+    result["Deadlines"] = (f"{m['on_time']}/{m['assessed']} on time." if m["assessed"]
+                           else "No assessable deadlines yet.")
+    result["Deadlines"] += (f" {m['late']} late, {m['overdue']} still overdue, "
+                            f"{m['unknown']} undated completions excluded.")
+    if m["overdue"]:
+        steps.append("Review overdue work and log any unrecorded completions.")
+    result["Schedule"] = (f"{m['scheduled']}/{m['needed']} minutes scheduled before future deadlines."
+                          if m["needed"] else "No pending work with future deadlines.")
+    if m["needed"] > m["scheduled"]:
+        steps.append(f"Find {m['needed']-m['scheduled']} more minutes before the affected deadlines.")
+    result["Next steps"] = " ".join(steps) or "Keep logging actual study time and questions."
+    return result

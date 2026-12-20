@@ -180,6 +180,7 @@ def main():
     prepare.add_argument("--today", action="store_true")
     briefing = commands.add_parser("briefing", help="Read a prepared briefing")
     briefing.add_argument("--tomorrow", action="store_true")
+    commands.add_parser("evaluate", help="Review actual results and suggested next steps")
     behaviour.add_commands(commands)
     calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
     calendar.add_argument("file", type=Path)
@@ -220,6 +221,12 @@ def main():
 
 
 def dispatch(args):
+    if args.command == "evaluate":
+        import evaluation
+        for heading, text in evaluation.report(read_data(), datetime.now()).items():
+            print(heading)
+            print("  " + text)
+        return
     if args.command == "briefing-worker":
         import briefing
         at = datetime.strptime(args.at, "%H:%M").time()

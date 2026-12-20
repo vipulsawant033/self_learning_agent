@@ -125,17 +125,21 @@ def predict_tomorrow(data, now):
             print("   No matching planner entries.")
 
 
-def report(data, today):
+def outcomes(data, today):
     observed = defaultdict(set)
     for event in data.get("interactions", []):
         observed[event["time"][:10]].add(event["topic"])
-    hits = total = first = 0
     for record in data.get("forecasts", []):
         day = record["day"]
         if day < today.isoformat() and observed[day]:
-            total += 1
-            first += record["topics"][0] in observed[day]
-            hits += bool(observed[day].intersection(record["topics"]))
+            yield record, observed[day]
+
+
+def report(data, today):
+    rows = list(outcomes(data, today))
+    total = len(rows)
+    first = sum(record["topics"][0] in seen for record, seen in rows)
+    hits = sum(bool(seen.intersection(record["topics"])) for record, seen in rows)
     if total:
         print(f"Observed forecast days {total} | first choice matched {first}/{total} | "
               f"any suggestion matched {hits}/{total}")

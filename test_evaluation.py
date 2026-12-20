@@ -41,3 +41,23 @@ class EvaluationTests(unittest.TestCase):
         planner.log_work(1, 15, done=True)
         data = storage.read_data()
         self.assertEqual(data["tasks"][0]["completed_at"], data["history"][-1]["logged_at"])
+
+    def test_frozen_forecasts(self):
+        self.data.update(forecasts=[
+            dict(day="2026-12-18", topics=["lectures"]),
+            dict(day="2026-12-19", topics=["plan", "revision"], latest=["revision"]),
+            dict(day="2026-12-21", topics=["plan"])],
+            interactions=[dict(time="2026-12-19T13:00", topic="revision"),
+                          dict(time="2026-12-21T09:00", topic="plan")])
+        self.task(0, original_minutes=60, prediction={"minutes": 85})
+        self.data["history"].append(dict(task_id=1, actual_minutes=90))
+        result = evaluation.report(self.data, self.now)
+        self.assertIn("Original 30.0, predicted 5.0", result["Effort"])
+        self.assertIn("0/1", result["Questions"])
+        self.assertIn("1/1", result["Questions"])
+        self.assertIn("Excluded days without queries 1", result["Questions"])
+
+    def test_empty_report(self):
+        self.assertNotIn("0/0", str(evaluation.report(self.data, self.now)))
+        self.task(due="2026-12-22T08:00")
+        self.assertIn("60 more minutes", evaluation.report(self.data, self.now)["Next steps"])
