@@ -37,6 +37,14 @@ The observed session setting was `gpt-6.3-astra` with `low` effort. The task was
 
 - `899f226` tests legacy state and failed storage writes while retaining the existing JSON format.
 - `f1a2e0e` compares predictions with simple baselines using previously observed data only.
-- `cc1596f` defines the CI matrix and coverage gate. Local checks passed and the workflow YAML parsed. Hosted execution remains unverified.
+- `cc1596f` defines the CI matrix and coverage gate. Local checks passed and the workflow YAML parsed. [Hosted execution subsequently passed](https://github.com/vipulsawant033/self_learning_agent/actions/runs/50602122863).
 
 [Reproduction steps and limitations](quality.md)
+
+## Phase 12 update
+
+The observed session setting was `gpt-6.3-astra` with `low` effort. A versioned Python source ZIP keeps the demo portable without running a public service or bundling an interpreter.
+
+- `87acd84` adds version reporting and a Windows launcher. The version check runs outside the checkout.
+- `99a9e5f` packages reviewed files from Git and tests a fresh extraction with Python. The HTTP checks cover assets, synthetic data and a deadline chat response. The Windows double-click path was not separately exercised.
+- `7e0bdec` provides submission copy and a timed demo script. The participant still needs to verify account-specific eligibility and the workshop-based deadline.

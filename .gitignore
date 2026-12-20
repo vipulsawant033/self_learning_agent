@@ -11,3 +11,4 @@ study_data-*.tmp
 coverage.xml
 htmlcov/
 .venv/
+dist/

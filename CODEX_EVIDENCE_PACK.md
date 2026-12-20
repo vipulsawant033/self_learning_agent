@@ -7,6 +7,12 @@ A working student has a 45-minute quiz to prepare for and a four-hour assignment
 
 **Start here** · [Run the demonstration](docs/deployment.md) · [See the before and after](evidence/test-results/schedule.txt) · [Inspect the repository](https://github.com/vipulsawant033/self_learning_agent)
 
+## Release review
+
+[Start the demo](START_HERE.md) · [Reviewer script](docs/demo-script.md) · [Release notes](RELEASE_NOTES.md)
+
+The [Phase 11 GitHub Actions run](https://github.com/vipulsawant033/self_learning_agent/actions/runs/50602122863) passed. Phase 12 adds two release checks. The local package test ran 62 tests in a fresh extraction, replayed scheduling, ran synthetic benchmarks and verified the temporary dashboard and chat over HTTP.
+
 ## Interactive demonstration
 
 Run `python planner.py demo` and follow the [sample dashboard walkthrough](README.md#try-the-interactive-demo). The temporary history and sample notes are synthetic. [Demo checks](test_demo.py) cover isolation, deadline risk, attachment sessions and chart inputs.
@@ -35,7 +41,7 @@ Weights come from the [official challenge](https://www.geeksforgeeks.org/build-w
 | How should split sessions affect predictions? | Code editing and tests let the planner sum actual time per completed task and keep a forecast frozen when the user overrides it. | [Effort tests](test_phase2.py) |
 | Can a student log time without using a terminal? | Browser interaction exercised a temporary dashboard record. HTTP tests check the API separately. | [Verification notes](docs/testing-strategy.md) and [PR 9](https://github.com/vipulsawant033/self_learning_agent/pull/9) |
 | Can tomorrow's information be ready after a missed evening? | A controlled clock exercises date changes and recovery without waiting overnight. | [Worker tests](test_briefing.py) |
-| Can reviewers trace each change? | Git branches, focused commits and GitHub draft PRs separate implementation decisions and checks. | [All eleven merged PRs](evidence/pull-requests.md) |
+| Can reviewers trace each change? | Git branches, focused commits and GitHub draft PRs separate implementation decisions and checks. | [All fifteen merged PRs](evidence/pull-requests.md) |
 
 ## Evidence boundaries and handoff
 

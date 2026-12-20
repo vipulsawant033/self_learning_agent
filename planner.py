@@ -172,6 +172,8 @@ def record_lecture(task_id, professor, status):
 def main():
     """Parse command-line arguments and route them to the appropriate operation."""
     parser = argparse.ArgumentParser(description=__doc__)
+    version = Path(__file__).with_name("VERSION").read_text(encoding="ascii").strip()
+    parser.add_argument("--version", action="version", version=f"Study Planner {version}")
     commands = parser.add_subparsers(dest="command", required=True)
     dashboard = commands.add_parser("dashboard", help="Serve the local study dashboard")
     dashboard.add_argument("--port", type=int, default=8765)
