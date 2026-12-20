@@ -42,7 +42,7 @@ def snapshot(data, now=None):
         for window in data.get(key, []):
             events.append(dict(start=window["start"], end=window["end"], kind="busy", title="Busy"))
     ranked, details = forecast(data, now)
-    return dict(now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
+    return dict(demo=data.get("demo", False), now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
                 evaluation=evaluation.report(data, now, plan),

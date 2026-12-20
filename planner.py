@@ -188,6 +188,8 @@ def main():
     chat.add_argument("files", nargs="*")
     chat.add_argument("--question", help="Ask once and exit")
     chat.add_argument("--model", help="Use an installed Ollama model for document questions")
+    demo = commands.add_parser("demo", help="Explore a disposable 30-day sample dashboard")
+    demo.add_argument("--port", type=int, default=8766)
     behaviour.add_commands(commands)
     calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
     calendar.add_argument("file", type=Path)
@@ -228,6 +230,9 @@ def main():
 
 
 def dispatch(args):
+    if args.command == "demo":
+        import demo
+        return demo.run(args.port)
     if args.command == "chat":
         import conversation
         return conversation.run(args)

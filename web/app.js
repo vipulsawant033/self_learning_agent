@@ -7,6 +7,7 @@ const short = d => fmt(d,{month:"short",day:"numeric"});
 const key = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 const shift = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const questions = {plan:"When should I study?", lectures:"Which lectures are scheduled?", deadlines:"What’s due soon?", revision:"What should I revise?", progress:"How much have I completed?"};
+let selectedDemo = false;
 let data, selected, pending, action;
 
 async function load() {
@@ -23,6 +24,11 @@ async function load() {
   }
 }
 function render() {
+  $("demo").hidden = !data.demo;
+  if (!selectedDemo && data.demo) {
+    selected = shift(new Date(data.now), 1);
+    selectedDemo = true;
+  }
   const now = new Date(data.now);
   pending = data.tasks.filter(t=>t.remaining);
   const done = data.tasks.length-pending.length;
