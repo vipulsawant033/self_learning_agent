@@ -25,3 +25,15 @@ class DemoTests(unittest.TestCase):
             demo.run(8766)
         self.assertFalse(self.file.exists())
         self.assertEqual(storage.DATA_FILE, original)
+
+    def test_chat_upload(self):
+        from web_chat import Chats
+        from base64 import b64encode
+        chats = Chats()
+        file = dict(file="trees.md", content=b64encode(b"Entropy measures uncertainty.").decode())
+        key = chats.respond(file)["session"]
+        self.assertIn("trees.md L1", chats.respond(dict(session=key, question="Entropy"))["answer"])
+        with self.assertRaises(ValueError):
+            chats.respond(dict(file, file="../trees.md"))
+        chats.respond(dict(session=key, clear=True))
+        self.assertFalse(chats.sessions)

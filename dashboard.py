@@ -8,6 +8,7 @@ from threading import Event, Lock, Thread
 
 import briefing
 import evaluation
+from web_chat import Chats
 
 from behaviour import forecast
 from learning import predict
@@ -111,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_content(json.dumps(snapshot(read_data())).encode(), "application/json")
             except (ValueError, OSError, KeyError, TypeError, OverflowError):
                 return self.send_content(b"Check study_data.json and reload.", "text/plain", 500)
-        assets = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
+        assets = {"/chat.js": ("chat.js", "text/javascript"), "/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
                   "/app.js": ("app.js", "text/javascript"), "/hills.svg": ("hills.svg", "image/svg+xml")}
         if self.path not in assets:
             return self.send_error(404)
@@ -120,14 +121,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if (self.headers.get("Host") != self.host or self.headers.get("Origin") != "http://" + self.host
-                or self.path != "/api" or self.headers.get("Content-Type") != "application/json"):
+                or self.path not in ("/api", "/chat") or self.headers.get("Content-Type") != "application/json"):
             return self.send_error(403)
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 16384:
+            if not 0 < length <= (2800000 if self.path == "/chat" else 16384):
                 raise ValueError("Invalid request size")
             body = json.loads(self.rfile.read(length))
             with self.write_lock:
+                if self.path == "/chat":
+                    result = self.server.chats.respond(body)
+                    return self.send_content(json.dumps(result).encode(), "application/json")
                 change(body)
         except (ValueError, OSError, KeyError, TypeError, AttributeError, OverflowError) as exc:
             return self.send_content(str(exc).encode(), "text/plain", 400)
@@ -136,6 +140,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve(port, brief_at=None):
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
+        server.chats = Chats()
         stop = Event()
         if brief_at is not None:
             thread = Thread(target=briefing.worker, args=(brief_at, False, stop), daemon=True)
