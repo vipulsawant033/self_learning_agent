@@ -24,6 +24,25 @@ Open [the local dashboard](http://127.0.0.1:8765/) and keep the terminal running
 
 The dashboard shares `study_data.json` and calendar refresh settings with the CLI. Refresh the browser after CLI changes. Avoid simultaneous edits from the CLI and dashboard.
 
+## Evaluate results and improve future predictions
+
+Run `python planner.py evaluate` or open **Learning report** on the dashboard. Both views use the same local records. Reading the report never changes them.
+
+| Measure | How to read it |
+| --- | --- |
+| Effort | Mean absolute error in minutes for the same completed tasks. Lower is better. Compare the original estimate, saved recommendation and raw model before fallback. Custom overrides do not replace the saved prediction. |
+| Questions | Days with a matching first choice or any matching suggestion, out of finished forecast days with recorded queries. Repeated questions count once. |
+| Deadlines | Completed by the due minute divided by all assessed deadlines that have passed, including late and overdue tasks. Older completions without timestamps are excluded. Logging time is used as the completion time. |
+| Schedule | Minutes the current plan fits before future deadlines divided by remaining minutes for that work. This measures capacity, not whether sessions were attended. |
+
+The report covers all available history. Adaptation uses recent outcomes only.
+
+- For a new estimate the planner checks up to eight comparable completed tasks with saved predictions, ordered by their final work log. With at least three results it retains the original estimate if the raw model had greater total absolute error. It keeps saving the raw candidate so it can switch back when results recover. This affects future suggestions only. Dashboard task entry continues to schedule your entered duration.
+- For each predicted topic the planner checks up to eight past observed forecast days containing that topic. With at least three results it multiplies the ranking score by 0.75 plus half the observed hit rate. The adjustment stays within 25% either way. These are ranking weights, not probabilities.
+- Run `python planner.py tomorrow` to save a first forecast and use `ask` or opt-in command tracking on the next day. Dashboard previews and background briefings do not create evaluation records. Use `log-work` or the dashboard to record actual minutes.
+
+These rules are safeguards, not evidence of improved personal accuracy. Compare the reported errors and sample sizes as your history grows.
+
 ## Prepare your daily briefing in the background
 
 Run the dashboard and worker together from your planner directory.

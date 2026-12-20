@@ -7,7 +7,7 @@ from learning import baseline, completed
 from scheduling import study_planner
 
 
-def schedule_metrics(data, now):
+def schedule_metrics(data, now, plan=None):
     on_time = late = overdue = unknown = 0
     needed = 0
     for task in data["tasks"]:
@@ -24,22 +24,26 @@ def schedule_metrics(data, now):
             on_time += 1
         else:
             late += 1
-    plan, _ = study_planner(data, now)
+    if plan is None:
+        plan, _ = study_planner(data, now)
     scheduled = sum((datetime.fromisoformat(b["end"]) - datetime.fromisoformat(b["start"]))
                     .total_seconds() // 60 for b in plan)
     return dict(on_time=on_time, late=late, overdue=overdue, unknown=unknown,
                 assessed=on_time + late + overdue, needed=needed, scheduled=int(scheduled))
 
 
-def report(data, now):
+def report(data, now, plan=None):
     result = {}
     steps = []
-    errors = [(abs(baseline(t) - actual), abs(t["prediction"]["minutes"] - actual))
+    errors = [(abs(baseline(t) - actual), abs(t["prediction"]["minutes"] - actual),
+               abs(t["prediction"].get("candidate", t["prediction"]["minutes"]) - actual),
+               bool(t["prediction"].get("fallback")))
               for t, actual in completed(data) if t.get("prediction")]
     if errors:
-        original, predicted = map(mean, zip(*errors))
+        original, predicted, candidate, _ = map(mean, zip(*errors))
         result["Effort"] = (f"Mean absolute error on {len(errors)} tasks in minutes. "
-                            f"Original {original:.1f}, predicted {predicted:.1f}.")
+                            f"Original {original:.1f}, predicted {predicted:.1f}, raw model {candidate:.1f}. "
+                            f"Original retained after evaluation on {sum(e[3] for e in errors)} tasks.")
         if predicted > original:
             steps.append("Check estimates before accepting them. Original estimates have less error.")
     else:
@@ -55,7 +59,7 @@ def report(data, now):
     else:
         result["Questions"] = "No finished forecast days with recorded questions yet."
         steps.append("Run 'tomorrow' and record next-day questions with 'ask'.")
-    m = schedule_metrics(data, now)
+    m = schedule_metrics(data, now, plan)
     result["Deadlines"] = (f"{m['on_time']}/{m['assessed']} on time." if m["assessed"]
                            else "No assessable deadlines yet.")
     result["Deadlines"] += (f" {m['late']} late, {m['overdue']} still overdue, "

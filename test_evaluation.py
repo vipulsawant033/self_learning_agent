@@ -91,3 +91,11 @@ class EvaluationTests(unittest.TestCase):
         self.assertIn("matched 3/3", rows[0][2])
         self.assertIn("matched 0/3", rows[1][2])
         self.assertEqual(rows[1][0], 0.75)
+
+    def test_dashboard_matches_cli_and_distinguishes_raw_model(self):
+        from dashboard import snapshot
+        self.task(0, original_minutes=60, prediction=dict(minutes=60, candidate=95, fallback=True))
+        self.data["history"].append(dict(task_id=1, actual_minutes=65))
+        report = evaluation.report(self.data, self.now)
+        self.assertEqual(snapshot(self.data, self.now)["evaluation"], report)
+        self.assertIn("predicted 5.0, raw model 30.0", report["Effort"])

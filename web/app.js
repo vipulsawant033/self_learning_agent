@@ -44,6 +44,15 @@ function render() {
   $("forecast").innerHTML = data.forecasts.map(f=>`<details><summary>${questions[f.topic]}</summary>
     <p>${escapeText(f.reason)}</p>${f.lines.map(l=>"<div>"+escapeText(l)+"</div>").join("")}</details>`).join("") ||
     "<p>Add upcoming work or record questions with the planner CLI to start seeing suggestions.</p>";
+  const metrics = $("evaluation");
+  metrics.replaceChildren();
+  for (const [label, description] of Object.entries(data.evaluation)) {
+    const term = document.createElement("dt");
+    const detail = document.createElement("dd");
+    term.textContent = label;
+    detail.textContent = description;
+    metrics.append(term, detail);
+  }
   renderBriefings();
   week();
 }
