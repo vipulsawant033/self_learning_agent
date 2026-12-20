@@ -169,6 +169,14 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     dashboard = commands.add_parser("dashboard", help="Serve the local study dashboard")
     dashboard.add_argument("--port", type=int, default=8765)
+    dashboard.add_argument("--brief-at", help="Run the briefing worker alongside the dashboard (HH:MM)")
+    worker = commands.add_parser("briefing-worker", help="Keep daily briefings ready locally")
+    worker.add_argument("--at", default="21:00", help="Local preparation time HH:MM")
+    worker.add_argument("--once", action="store_true", help="Check once for an external scheduler")
+    prepare = commands.add_parser("prepare", help="Cache tomorrow's briefing")
+    prepare.add_argument("--today", action="store_true")
+    briefing = commands.add_parser("briefing", help="Read a prepared briefing")
+    briefing.add_argument("--tomorrow", action="store_true")
     behaviour.add_commands(commands)
     calendar = commands.add_parser("import-calendar", help="Replace imported busy times from an .ics file")
     calendar.add_argument("file", type=Path)
@@ -209,13 +217,32 @@ def main():
 
 
 def dispatch(args):
+    if args.command == "briefing-worker":
+        import briefing
+        at = datetime.strptime(args.at, "%H:%M").time()
+        try:
+            briefing.worker(at, args.once)
+        except KeyboardInterrupt:
+            pass
+        return
+    if args.command in ("prepare", "briefing"):
+        import briefing
+        if args.command == "prepare":
+            briefing.display(briefing.prepare(today=args.today))
+        else:
+            day = date.today() + timedelta(days=int(args.tomorrow))
+            briefing.display(briefing.cached(read_data(), day))
+        return
     if args.command == "dashboard":
         from dashboard import serve
-        return serve(args.port)
+        return serve(args.port, datetime.strptime(args.brief_at, "%H:%M").time() if args.brief_at else None)
     if args.command in ("ask", "tomorrow", "feedback", "query-accuracy", "memory"):
         data = read_data()
         if behaviour.handle(data, args, datetime.now()):
             persist(data)
+            if args.command == "memory" and args.action == "clear":
+                import briefing
+                briefing.clear()
         return
     if args.command == "import-calendar":
         import_calendar(args.file)

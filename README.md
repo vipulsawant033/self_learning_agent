@@ -24,6 +24,33 @@ Open [the local dashboard](http://127.0.0.1:8765/) and keep the terminal running
 
 The dashboard shares `study_data.json` and calendar refresh settings with the CLI. Refresh the browser after CLI changes. Avoid simultaneous edits from the CLI and dashboard.
 
+## Prepare your daily briefing in the background
+
+Run the dashboard and worker together from your planner directory.
+
+```sh
+python planner.py dashboard --brief-at 21:00
+```
+
+Open [the dashboard](http://127.0.0.1:8765/) and look under **Daily briefings**. You can also use **Prepare** or **Refresh** without running the worker. Reload the page to see a new background result.
+
+The worker checks once a minute while the process is running. It prepares today on startup if missing, then prepares tomorrow at or after the chosen local time. It retries failed runs and refreshes changed records. If the computer sleeps through the evening, the next check after midnight creates a current-day briefing from the remaining plan. A catch-up briefing omits predictions that would require knowing yesterday's habits in advance.
+
+The evening briefing includes likely questions, lectures, planned study blocks, upcoming deadlines, revision prompts, progress and outstanding scheduling shortfalls. It reflects the plan at preparation time. Preparing a briefing leaves your interaction history and forecast evaluation unchanged.
+
+| Command | Purpose |
+| --- | --- |
+| `python planner.py prepare` | Prepare tomorrow immediately |
+| `python planner.py prepare --today` | Rebuild today's remaining agenda |
+| `python planner.py briefing` | Read today's saved briefing |
+| `python planner.py briefing --tomorrow` | Read tomorrow's saved briefing |
+| `python planner.py briefing-worker --at 21:00` | Run the worker without the dashboard |
+| `python planner.py briefing-worker --at 21:00 --once` | Check once and exit, suitable for an external scheduler |
+
+Use Ctrl+C to stop a running worker. No startup service is installed. For Windows Task Scheduler, use the Python executable as the program, `"D:\self learning agent\planner.py" briefing-worker --at 21:00 --once` as arguments and the folder containing your planner data as **Start in**. Set the trigger to 21:00 local time and enable missed-start recovery if desired.
+
+Two alternating local files named `study-briefing-0.json` and `study-briefing-1.json` hold private study information. They are ignored by Git. A change to planner data marks older results stale. Use `memory clear --yes` only if you also want to erase query history and feedback. Stop the worker first to keep it from regenerating the files.
+
 ## Learn daily habits and predict tomorrow's questions
 
 ```sh
