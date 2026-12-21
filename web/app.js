@@ -10,6 +10,21 @@ const questions = {plan:"When should I study?", lectures:"Which lectures are sch
 let selectedDemo = false;
 let data, selected, pending, action;
 
+function trend(target, sample, labels, unit, group) {
+  if (!sample) {
+    $(target).textContent = "Compare changes after at least two "+group+".";
+    return;
+  }
+  const max = unit==="%" ? 100 : Math.max(1,...sample.first,...sample.latest);
+  $(target).innerHTML = ["first","latest"].map(period => {
+    const heading = (period==="first"?"First":"Latest")+" "+sample.size;
+    return `<div><b>${heading}</b>${labels.map((label,i) => {
+      const value = sample[period][i];
+      return `<label>${label} · ${value}${unit}<progress aria-label="${heading} ${label}" value="${value}" max="${max}"></progress></label>`;
+    }).join("")}</div>`;
+  }).join("");
+}
+
 async function load() {
   try {
     const response = await fetch("/api");
@@ -45,12 +60,21 @@ function render() {
   $("log").disabled = !pending.length;
   $("tasks").innerHTML = pending.map(t=>`<div class="entry"><div><b>${escapeText(t.title)}</b>
     <span>${escapeText(t.subject||t.kind)} · ${short(new Date(t.due))}, ${t.due.slice(11,16)}</span>
-    ${t.due<data.now?"<em>Overdue</em>":t.missing?"<em>"+t.missing+" min unscheduled</em>":""}</div>
+    ${t.due<data.now?"<em>Overdue</em>":t.missing?"<em>"+t.missing+" min unscheduled</em>":""}
+    <details><summary>Why this plan?</summary>
+    ${t.why.map(line=>`<p>${escapeText(line)}</p>`).join("")}
+    <p>Earlier deadlines come first. Ties favour less spare time, then higher grade weight. The schedule uses remaining minutes.</p></details></div>
     <button data-log="${Number(t.id)}" title="Log work">${Number(t.remaining)} min</button></div>`).join("") || "<p>No pending assignments or quizzes.</p>";
   $("forecast").innerHTML = data.forecasts.map(f=>`<details><summary>${questions[f.topic]}</summary>
     <p>${escapeText(f.reason)}</p>${f.lines.map(l=>"<div>"+escapeText(l)+"</div>").join("")}</details>`).join("") ||
     "<p>Add upcoming work or record questions with the planner CLI to start seeing suggestions.</p>";
-  const {days, count, errors} = data.analytics;
+  const {days, count, errors, effort, questions:history, observed, matches} = data.analytics;
+  $("source").textContent = data.demo ? "Synthetic demo results" : "Your recorded outcomes";
+  trend("effortTrend",effort,["Original","Predicted"]," min","completed tasks with saved predictions");
+  $("matchRate").textContent = observed ?
+    `First topic matched on ${matches} of ${observed} observed days · ${Math.round(matches*1000/observed)/10}%` :
+    "Save a forecast with the tomorrow command and record next-day questions with ask.";
+  trend("questionTrend",history,["Matched"],"%","observed forecast days");
   const values = Object.values(days);
   $("studyTotal").textContent = values.reduce((a,b)=>a+b,0)+" minutes logged";
   $("activity").innerHTML = Object.entries(days).map(([date,value]) =>

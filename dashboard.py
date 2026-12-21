@@ -10,10 +10,22 @@ import briefing
 import evaluation
 from web_chat import Chats
 
-from behaviour import forecast
+from behaviour import forecast, outcomes
 from learning import baseline, completed, predict
 from scheduling import parse_time, study_planner
 from storage import read_data, save_data
+
+
+def comparison(rows):
+    """Compare disjoint, equally sized samples of up to seven observations."""
+    size = min(7, len(rows) // 2)
+    if not size:
+        return None
+    return dict(size=size, first=averages(rows[:size]), latest=averages(rows[-size:]))
+
+
+def averages(rows):
+    return [round(sum(values) / len(rows), 1) for values in zip(*rows)]
 
 
 def analytics(data, now):
@@ -22,15 +34,39 @@ def analytics(data, now):
         day = row.get("logged_at", "")[:10]
         if day in days:
             days[day] += row["actual_minutes"]
+    order = {h["task_id"]: i for i, h in enumerate(data["history"]) if "task_id" in h}
+    saved = sorted(completed(data), key=lambda row: order[row[0]["id"]])
     errors = [(abs(baseline(t)-actual), abs(t["prediction"]["minutes"]-actual))
-              for t, actual in completed(data) if t.get("prediction")]
-    return dict(days=days, count=len(errors),
-                errors=[round(sum(values)/len(errors), 1) for values in zip(*errors)])
+              for t, actual in saved if t.get("prediction")]
+    observed = sorted(outcomes(data, now.date()), key=lambda row: row[0]["day"])
+    hits = [(100 if f["topics"][0] in seen else 0,) for f, seen in observed]
+    return dict(days=days, count=len(errors), errors=averages(errors),
+                effort=comparison(errors), questions=comparison(hits),
+                observed=len(hits), matches=sum(hit > 0 for hit, in hits))
+
+
+def explanation(task, reason):
+    lines = [f"At the first study block: {reason}." if reason else
+             "No study block fits before this deadline."]
+    guess = task.get("prediction")
+    if not guess:
+        return lines + ["No learned estimate was saved for this task."]
+    lines.append(f"Original estimate {baseline(task)} min. Saved recommendation {guess['minutes']} min.")
+    if {"count", "actual_total", "original_total", "subject"} <= guess.keys():
+        lines.append(f"Based on {guess['count']} earlier {task['kind']} tasks "
+                     f"({guess['subject']}), with {guess['actual_total']} min logged "
+                     f"against {guess['original_total']} min estimated.")
+    if guess.get("fallback"):
+        lines.append("Kept the original because the model had more error on recent tasks.")
+    return lines
 
 
 def snapshot(data, now=None):
     now = now or datetime.now()
     plan, left = study_planner(data, now)
+    reasons = {}
+    for block in plan:
+        reasons.setdefault(block["task_id"], block["reason"])
     missing = {t["id"]: t["remaining_minutes"] for t in left}
     tasks, events = [], []
     for task in sorted(data["tasks"], key=lambda t: t["due"]):
@@ -43,7 +79,8 @@ def snapshot(data, now=None):
             continue
         tasks.append(dict(id=task["id"], title=title, kind=task["kind"], due=task["due"],
                           subject=task.get("subject", ""), remaining=task["remaining_minutes"],
-                          missing=missing.get(task["id"], 0)))
+                          missing=missing.get(task["id"], 0),
+                          why=explanation(task, reasons.get(task["id"])) if task["remaining_minutes"] else []))
     for block in plan:
         if (events and events[-1]["id"] == block["task_id"]
                 and events[-1]["end"] == block["start"]):

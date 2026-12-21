@@ -56,3 +56,11 @@ The task was to give judges a direct route from GitHub to the working planner. T
 Codex used the Sites listing, PowerShell, Git and headless Chrome. Model family was GPT-6, exact model variant and reasoning effort unknown. Commit `5f17aee` captured the synthetic walkthrough and included its assets in future packages. Commit `3e252fe` added the README entry points and benchmark context.
 
 In a fresh browser session the added 45 minutes cleared the shortage and the entropy answer cited lines 2 and 3. All 65 unit tests passed. The downloaded v1.0.0 ZIP matched its published SHA-256 checksum. These checks cover demo behaviour and release integrity only.
+
+## Phase 14 learning insights
+
+The task was to explain local recommendations and visualize changes in outcomes. Codex used Python, JavaScript, Git and Chrome. Model family GPT-6, exact variant and reasoning effort unknown.
+
+Commit `3aad3d6` used saved estimates and first forecasts to avoid hindsight from recomputing predictions. Equal groups of up to seven observations allow sparse histories to be compared without overlapping samples. Commit `24ecf09` added dashboard charts and expandable explanations.
+
+All 67 tests passed. Node checked the dashboard script. With temporary data, Chrome showed the empty state, synthetic labels and task explanations at desktop and mobile widths. Completing the sample project increased the evaluated task count from 19 to 20. These are functional checks using synthetic records.

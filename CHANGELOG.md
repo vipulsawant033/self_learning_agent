@@ -4,6 +4,8 @@ These milestones describe development history. They are not versioned releases.
 
 | Milestone | What changed |
 | --- | --- |
+| Phase 14 · Learning insights | Local dashboard comparisons for effort and forecast outcomes, sample sizes and per-task scheduling explanations. |
+| Phase 13 · Competition walkthrough | Public demo links, dashboard preview, animated walkthrough and release guidance. |
 | Phase 12 · Release preparation | Versioned source archive, checksum, isolated extraction tests, Windows launcher and submission materials. |
 | Phase 11 · Engineering quality | Failure-safe writes, synthetic benchmarks, CI matrix and coverage reports. |
 | Phase 10 · Interactive demo | Disposable sample dashboard, cited chat, attachments and study charts. |

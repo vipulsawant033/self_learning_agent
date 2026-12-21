@@ -18,6 +18,7 @@
 <small id="date"></small>
 <h1 id="hello">Your study dashboard</h1>
 <div id="summary">Loading your plan…</div>
+<a href="#learning">View learning insights ↓</a>
 </section>
 <div class="grid">
 <div>
@@ -30,8 +31,18 @@
 <section><div class="row"><h2>Task progress</h2><button id="log" data-open="log">Log work</button></div>
 <p id="progress"></p><progress id="bar" aria-label="Tasks completed"></progress></section>
 <section><small>Last seven days</small><h2 id="studyTotal"></h2>
-<div id="activity"></div>
-<h2>Estimate error</h2><p id="samples"></p><div id="errors"></div></section>
+<div id="activity"></div></section>
+<section id="learning" tabindex="-1">
+<small id="source"></small>
+<h2>Learning insights</h2>
+<h3>Estimate error</h3><p id="samples"></p><div id="errors"></div>
+<div id="effortTrend"></div>
+<h3>Tomorrow’s first suggestion</h3>
+<p id="matchRate"></p><div id="questionTrend"></div>
+<details><summary>How are these compared?</summary>
+<p>Each chart compares the earliest and latest equal groups, up to seven each, without overlap. Middle records still count toward overall results.</p>
+<p>Error is the average absolute difference from logged minutes, in final log order. A match means the first saved topic appeared among that day’s questions. Today and days without recorded questions are excluded.</p>
+</details></section>
 <section class="evaluation">
 <small>Learning report</small>
 <h2>How your planner is doing</h2>
