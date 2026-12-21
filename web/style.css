@@ -72,3 +72,15 @@ input[type=checkbox]{display:inline;width:auto}
 #activity progress{display:block;writing-mode:vertical-lr;direction:rtl;width:18px;height:85px;margin:6px auto}
 #errors label:first-child progress{accent-color:#bd7430}
 #errors progress{display:block;margin-top:6px}
+#hero a{display:inline-block;margin-top:12px;color:#205d4b;font-weight:600}
+#tasks details{border:0;padding:8px 0 0;font-size:14px}
+#tasks details p{margin:6px 0}
+#learning{scroll-margin-top:16px}
+#learning h3{margin:18px 0 0;font-size:16px}
+#learning p{margin:5px 0 12px}
+#effortTrend,#questionTrend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;color:#425e51;font-size:14px}
+#learning [id$="Trend"]>div{background:#f1f6ef;border-radius:12px;padding:12px}
+#learning label{display:block;margin-top:6px}
+#learning progress{display:block;margin-top:5px;width:100%}
+#effortTrend label:first-of-type progress{accent-color:#bd7430}
+#questionTrend progress{accent-color:#426497}
