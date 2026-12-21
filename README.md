@@ -91,6 +91,18 @@ Ask “What happens to the quiz preparation?” or “Explain assignment shortag
 
 ## Open your personalized dashboard
 
+### Explore learning insights in the local checkout
+
+Run `python planner.py demo` from this branch and select **View learning insights**. The hosted simulation and v1.0.0 download predate this feature.
+
+- **Why this plan?** under an upcoming deadline shows the scheduler’s first allocation decision and any effort recommendation saved when the task was added. Free minutes describe capacity at that decision. Later tasks compete for the same time. Scheduling uses the remaining work you recorded.
+- **Estimate error** compares the original and recommended minutes with logged work on the same completed tasks. Lower is better. The synthetic example starts with 19 eligible tasks. Mark the regression project complete to see the count increase to 20.
+- **Tomorrow’s first suggestion** scores the first topic of each saved forecast against questions observed that day. The synthetic history has 12 matches across 30 observed days. To evaluate your own forecasts, run `python planner.py tomorrow` and record questions the following day with `ask`. Results appear after that day ends.
+
+The charts compare equally sized groups of up to seven tasks or observed days at each end of the history. They require two observations. Middle records contribute to overall metrics. A change can reflect different tasks or routines, so use the sample sizes when interpreting it.
+
+### Start a personal dashboard
+
 From the directory containing your planner data, run
 
 ```sh
