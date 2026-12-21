@@ -10,7 +10,40 @@ class DashboardTests(unittest.TestCase):
         self.data = dict(tasks=[], busy=[], availability=[], history=[])
 
     def test_empty(self):
-        self.assertEqual(snapshot(self.data, self.now)["forecasts"], [])
+        view = snapshot(self.data, self.now)
+        self.assertEqual(view["forecasts"], [])
+        self.assertIsNone(view["analytics"]["effort"])
+        self.assertIsNone(view["analytics"]["questions"])
+
+    def test_learning_windows_and_saved_reasons(self):
+        from demo import sample
+        data = sample(self.now)
+        data["forecasts"].reverse()
+        data["interactions"].pop()
+        data["forecasts"].append(dict(day="2026-12-31", topics=["plan"]))
+        data["interactions"].append(dict(time="2026-12-31T08:00", topic="plan"))
+        original = deepcopy(data)
+        view = snapshot(data, self.now)
+        stats = view["analytics"]
+        self.assertEqual((stats["observed"], stats["matches"]), (29, 12))
+        self.assertEqual(stats["questions"], dict(size=7, first=[42.9], latest=[42.9]))
+        self.assertEqual(stats["effort"]["size"], 7)
+        self.assertIn("45 needed", view["tasks"][-2]["why"][0])
+        self.assertIn("20 earlier assignment", view["tasks"][-1]["why"][-1])
+        self.assertEqual(data, original)
+
+    def test_effort_uses_final_log_order_and_original_minutes(self):
+        from dashboard import analytics, explanation
+        for i in (1, 2, 3):
+            self.data["tasks"].append(dict(id=i, kind="quiz", remaining_minutes=0,
+                original_minutes=30, estimated_minutes=45, prediction=dict(minutes=45)))
+        self.data["history"] = [dict(task_id=i, actual_minutes=m)
+                                for i, m in [(1, 20), (3, 45), (2, 40), (1, 10)]]
+        stats = analytics(self.data, self.now)
+        self.assertEqual(stats["effort"], dict(size=1, first=[15, 0], latest=[0, 15]))
+        task = self.data["tasks"][0]
+        task["prediction"] = dict(minutes=30, fallback=True)
+        self.assertIn("Kept the original", explanation(task, None)[-1])
 
     def test_snapshot(self):
         self.data["availability"].append(dict(start="2026-12-31T16:00", end="2026-12-31T17:00"))
