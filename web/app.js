@@ -1,3 +1,6 @@
+// Dashboard client: load planner data, render it, and submit user actions to the API.
+
+// DOM helpers and shared date-formatting utilities.
 const $ = id => document.getElementById(id);
 const dialog = document.querySelector("dialog");
 const form = document.querySelector("form");
@@ -10,6 +13,7 @@ const questions = {plan:"When should I study?", lectures:"Which lectures are sch
 let selectedDemo = false;
 let data, selected, pending, action;
 
+// Render a compact first-versus-latest comparison with labelled progress bars.
 function trend(target, sample, labels, unit, group) {
   if (!sample) {
     $(target).textContent = "Compare changes after at least two "+group+".";
@@ -25,6 +29,7 @@ function trend(target, sample, labels, unit, group) {
   }).join("");
 }
 
+// Fetch the latest dashboard state and re-render the page.
 async function load() {
   try {
     const response = await fetch("/api");
@@ -38,6 +43,8 @@ async function load() {
     $("error").textContent = "Unable to refresh. " + e.message;
   }
 }
+
+// Render task summaries, forecasts, analytics, evaluations, and briefings.
 function render() {
   $("demo").hidden = !data.demo;
   if (!selectedDemo && data.demo) {
@@ -97,9 +104,13 @@ function render() {
   renderBriefings();
   week();
 }
+
+// Return calendar events that overlap the requested day.
 function events(day) {
   return data.events.filter(e=>e.start<key(shift(day,1))+"T00:00" && e.end>key(day)+"T00:00");
 }
+
+// Render the selected week and its availability and agenda entries.
 function week() {
   const monday = shift(selected,-((selected.getDay()+6)%7));
   $("month").textContent = short(monday)+" – "+short(shift(monday,6))+", "+shift(monday,6).getFullYear();
@@ -115,10 +126,14 @@ function week() {
     ${e.kind==="study"?'<button data-log="'+Number(e.id)+'">Log work</button>':""}</div>`).join("") ||
     "<p>No sessions scheduled for "+short(selected)+".</p>");
 }
+
+// Navigation controls move by one week or return to the server's current date.
 $("next").onclick=()=>{selected=shift(selected,7);week()};
 $("prev").onclick=()=>{selected=shift(selected,-7);week()};
 $("today").onclick=()=>{selected=new Date(data.now);week()};
 $("profile").onclick=()=>openForm("name");
+
+// Delegate button actions for day selection and opening task, time, or log forms.
 document.addEventListener("click",e=>{
   const button=e.target.closest("button");
   if(!button||!data)return;
@@ -127,6 +142,8 @@ document.addEventListener("click",e=>{
   if(open)openForm(open);
   if(log)openForm("log",log);
 });
+
+// Build and display the appropriate modal form for the requested action.
 function openForm(mode,id) {
   if(!data)return;
   action=mode;
@@ -149,6 +166,8 @@ function openForm(mode,id) {
   }
   dialog.showModal();
 }
+
+// Close the modal and submit form data as a JSON API action.
 $("close").onclick=()=>dialog.close();
 form.onsubmit=async e=>{
   e.preventDefault();
@@ -166,6 +185,7 @@ form.onsubmit=async e=>{
 };
 load();
 
+// Render today's and tomorrow's briefing status, actions, and saved content.
 function renderBriefings() {
   const box = $("briefings");
   box.replaceChildren();
@@ -183,6 +203,7 @@ function renderBriefings() {
     const button = document.createElement("button");
     button.textContent = record ? "Refresh" : "Prepare";
     button.setAttribute("aria-label", button.textContent + " briefing for " + day);
+    // Prepare or refresh the briefing for today or tomorrow.
     button.onclick = async () => {
       button.disabled = true;
       try {
@@ -199,6 +220,7 @@ function renderBriefings() {
     row.append(info, button);
     box.append(row);
     if (!record || record.stale) return;
+    // Expand saved briefing details into a readable details panel.
     const panel = document.createElement("details");
     const summary = document.createElement("summary");
     summary.textContent = "Read briefing · " + record.day;
@@ -218,6 +240,8 @@ function renderBriefings() {
     box.append(panel);
   });
 }
+
+// Refresh stale dashboard data when the tab becomes visible again.
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !dialog.open) load();
 });
