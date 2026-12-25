@@ -4,6 +4,7 @@ These milestones describe development history. They are not versioned releases.
 
 | Milestone | What changed |
 | --- | --- |
+| Phase 16 · Adaptive prediction | Recent and weekday topic weighting, routine change detection, confidence and fallback indicators, forecast feedback and synthetic comparisons. |
 | Phase 15 · Adaptive simulation | Replay 30 synthetic days with adjustable events, forecast comparisons and a local timeline. |
 | Phase 14 · Learning insights | Local dashboard comparisons for effort and forecast outcomes, sample sizes and per-task scheduling explanations. |
 | Phase 13 · Competition walkthrough | Public demo links, dashboard preview, animated walkthrough and release guidance. |

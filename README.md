@@ -183,7 +183,13 @@ python planner.py query-accuracy
 
 `ask` answers from local planner records. It saves the topic, local timestamp and an ID in `study_data.json`. The question text is discarded by the planner, though your shell may keep command history. Use `--topic` to choose lectures, deadlines, plan, revision or progress explicitly. Questions use today unless they include “tomorrow”. Deadlines cover three days from that date, revision lists the previous day's confirmed lectures, and progress shows current task totals. Answers are limited to these views.
 
-`tomorrow` ranks up to three likely questions and prepares the matching information on demand. It uses the past 56 calendar days. One topic counts once per day, with a 14-day half-life. The first query time per day determines the usual time of day. Matching weekdays, topics that followed similar days and upcoming planner events raise a topic's rank. With no history or relevant events the planner tells you it needs more input. Ranks are heuristics, not probabilities.
+`tomorrow` ranks up to three likely questions and prepares the matching information on demand. The predictor uses up to 56 days of topic history, counting each topic once per day. Recent days carry more weight. Matching weekdays, topics that followed similar days, planner context and feedback also influence the ranking. When the topic mix or weekday pattern changes, the predictor gives recent days more weight.
+
+The local dashboard shows candidate confidence on a 0–100 heuristic scale, the number of active days and whether the previous ranking was used. The score combines the leading topic's support and its margin over the next topic. It is not a calibrated probability. With limited evidence or close scores, the planner uses the previous ranking when available. It also falls back when the candidate loses to the previous ranking by at least two matches over the latest eight paired observed days, with at least five required.
+
+Use **Save forecast** in the dashboard or run `python planner.py tomorrow` to save the first forecast for tomorrow. The dashboard lets you rate saved suggestions. To measure results, record questions on the following day with `python planner.py ask "What is due tomorrow?"`. The dashboard preview alone does not save a forecast.
+
+Run `python prediction_benchmark.py` for the synthetic comparison. See [prediction evaluation](docs/prediction-evaluation.md) for results and limitations.
 
 Rate a topic shown in the latest forecast with `feedback TOPIC useful` or `feedback TOPIC irrelevant`. One rating per forecast day and topic can be revised. The latest five ratings per topic within the window affect its rank. The first forecast for each date stays fixed for evaluation. After that date ends, `query-accuracy` reports how often the first or any predicted topic appeared among that day's recorded queries. Days without recorded questions are excluded.
 

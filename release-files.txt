@@ -21,6 +21,7 @@ docs/development-lifecycle.md
 docs/evaluation-results.md
 docs/model-selection.md
 docs/problem-statement.md
+docs/prediction-evaluation.md
 docs/quality.md
 docs/testing-strategy.md
 documents.py

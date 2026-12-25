@@ -71,3 +71,12 @@ The task was to build an interactive 30-day replay of scheduling and learning. C
 The implementation reuses the local scheduler and forecast rules with an in-memory synthetic history. A deterministic replay allows comparison with a baseline and avoids writing planner records. A purely scripted animation was considered but would not show the planner's actual decisions.
 
 Commit `10a1ccf` added the replay and tests. Commit `ac07d3f` added the timeline, scenario controls, explanations and chart. Verification covered 70 Python tests, JavaScript syntax checks and temporary-data Chrome checks at desktop and mobile widths. The meeting and urgent assignment were also tested on the same day to confirm the deadline shortfall.
+## Phase 16 adaptive prediction
+
+The task was to improve next-day topic ranking and compare it with the previous approach. Codex used Python, JavaScript, Git and Chrome. The observable model was GPT-6 Luna. Reasoning effort and token usage are unknown.
+
+Commit `3e43f5c` added recency weighting, routine detection and paired fallback. Commit `bab6d3b` added weekday weighting and chronological synthetic benchmarks. Commit `41ee063` added dashboard forecast saving, feedback and confidence explanations.
+
+The previous ranking remains available for comparison. A fixed half-life was considered, with shorter decay chosen for detected routine changes. The benchmark compares actual rankings before each observed day. The synthetic sequences informed the weights, so the results require prospective validation. The changed-routine selection matched 38/55 days versus 25/55 for the previous ranking. The noisy selection matched 31/55 versus 33/55.
+
+All 78 tests passed. Node checked both dashboard scripts. Chrome exercised saving, rating and refreshing forecasts and the simulation at desktop and mobile widths using temporary records.
