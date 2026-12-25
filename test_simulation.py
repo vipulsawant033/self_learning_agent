@@ -23,6 +23,9 @@ class SimulationTests(unittest.TestCase):
         self.assertTrue(any("Urgent" in e for e in rows[2]["events"]))
         self.assertTrue(all(b["start"] >= "19:00" for b in rows[2]["blocks"]))
         self.assertTrue(all(b["end"] <= "20:00" for b in rows[2]["blocks"]))
+        self.assertIn("Urgent assignment", rows[2]["overdue"])
+        self.assertEqual(rows[2]["blocks"][0]["end"], "19:30")
+        self.assertEqual(rows[2]["blocks"][0]["title"], "Urgent assignment")
         self.assertIn("change", rows[3]["events"][0])
         self.assertEqual(rows[4]["feedback"]["vote"], -1)
         self.assertEqual(QUESTIONS[rows[4]["feedback"]["topic"]], rows[3]["next_question"])
@@ -35,3 +38,5 @@ class SimulationTests(unittest.TestCase):
         self.assertIsNone(result["days"][0]["recommendation"])
         self.assertIsNotNone(result["days"][1]["recommendation"])
         self.assertGreater(result["days"][-1]["evaluated"], 0)
+        self.assertEqual(result["days"][1]["suggestions"][0]["question"],
+                         result["days"][1]["next_question"])
