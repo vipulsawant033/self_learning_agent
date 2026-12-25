@@ -67,3 +67,18 @@ class PredictionTests(unittest.TestCase):
         days = {self.now.date()-timedelta(days=i): {"plan" if i > 3 else "revision"}
                 for i in range(12)}
         self.assertFalse(prediction.changed_routine(days, self.now.date(), behaviour.QUESTIONS))
+
+    def test_weekday_shift_with_same_topic_mix(self):
+        week = ["plan", "lectures", "deadlines", "revision", "progress", "plan", "lectures"]
+        data = self.data(week*2 + (week[2:] + week[:2]))
+        days = prediction.observations(data, self.now, behaviour.QUESTIONS)
+        self.assertTrue(prediction.changed_routine(days, self.now.date(), behaviour.QUESTIONS))
+
+    def test_benchmark_reference(self):
+        import json
+        from pathlib import Path
+        import prediction_benchmark
+        reference = Path(__file__).parent / "evidence" / "prediction-benchmark-v2.json"
+        self.assertEqual(prediction_benchmark.results(), json.loads(reference.read_text(encoding="utf8")))
+        sparse = prediction_benchmark.results()["scenarios"]["sparse"]
+        self.assertLess(sparse["paired"], sparse["observed"])

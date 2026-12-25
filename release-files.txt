@@ -26,6 +26,7 @@ docs/testing-strategy.md
 documents.py
 evaluation.py
 evidence/benchmark-v1.json
+evidence/prediction-benchmark-v2.json
 evidence/prompts/README.md
 evidence/pull-requests.md
 evidence/replay.py
@@ -36,6 +37,7 @@ notice_dates.py
 notices.py
 planner.py
 prediction.py
+prediction_benchmark.py
 scheduling.py
 simulation.py
 storage.py

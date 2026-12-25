@@ -24,7 +24,19 @@ def changed_routine(days, today, topics):
     if len(recent) < 4 or len(prior) < 6:
         return False
     a, b = distribution(recent, topics), distribution(prior, topics)
-    return sum(abs(a[t]-b[t]) for t in topics) / 2 >= 0.4
+    if sum(abs(a[t]-b[t]) for t in topics) / 2 >= 0.4:
+        return True
+    # A weekly routine can change while its overall topic mix stays the same.
+    comparable = []
+    for day, seen in days.items():
+        if 0 <= (today-day).days < 7:
+            earlier = [s for d, s in days.items() if 7 <= (today-d).days < 21
+                       and d.weekday() == day.weekday()]
+            if len(earlier) >= 2:
+                common = set.intersection(*earlier)
+                if common:
+                    comparable.append(bool(common.intersection(seen)))
+    return len(comparable) >= 5 and sum(comparable)/len(comparable) <= 0.4
 
 
 def paired_results(data, now):
@@ -47,7 +59,7 @@ def rank(data, now, details, topics, legacy):
     half_life = 3 if shifted else 7
     weights = {day: 0.5 ** ((now.date()-day).days / half_life) for day in days}
     total = sum(weights.values()) or 1
-    same_day = [seen for day, seen in days.items() if day.weekday() == tomorrow.weekday()]
+    same_day = [day for day in days if day.weekday() == tomorrow.weekday()]
     today_topics = days.get(now.date(), set())
     followups = [days[day+timedelta(days=1)] for day, seen in days.items()
                  if day < now.date() and seen.intersection(today_topics)
@@ -56,12 +68,15 @@ def rank(data, now, details, topics, legacy):
     support = {}
     for topic in topics:
         recent = sum(w / len(days[d]) for d, w in weights.items() if topic in days[d]) / total
-        weekday = sum(topic in seen for seen in same_day) / len(same_day) if same_day else 0
+        weekday = (sum(weights[d] * (topic in days[d]) for d in same_day) /
+                   sum(weights[d] for d in same_day)) if same_day else 0
         follow = sum(topic in seen for seen in followups) / len(followups) if len(followups) >= 2 else 0
         votes = [f["votes"][topic] for f in sorted(data.get("forecasts", []), key=lambda f: f["day"])
                  if topic in f.get("votes", {}) and
                  (tomorrow-timedelta(days=56)).isoformat() < f["day"] <= tomorrow.isoformat()][-5:]
-        score = recent + 0.18*weekday + 0.12*follow + 0.20*bool(details[topic])
+        weekday_strength = len(same_day)/(len(same_day)+2)
+        score = (0.6*recent + (0.45 if shifted else 1.2)*weekday_strength*weekday
+                 + 0.12*follow + 0.20*bool(details[topic]))
         if votes:
             score += 0.08 * sum(votes)/len(votes)
         if any(topic in seen for seen in days.values()) or details[topic]:
@@ -71,7 +86,7 @@ def rank(data, now, details, topics, legacy):
             if shifted:
                 reasons.append("recent routine change")
             if same_day:
-                reasons.append(f"{sum(topic in s for s in same_day)}/{len(same_day)} matching weekdays")
+                reasons.append(f"{sum(topic in days[d] for d in same_day)}/{len(same_day)} matching weekdays")
             if details[topic]:
                 reasons.append("planner context")
             if votes:

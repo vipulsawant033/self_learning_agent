@@ -1,0 +1,45 @@
+{
+  "dataset": "synthetic-topics-v2",
+  "scenarios": {
+    "changed": {
+      "baseline_first": 25,
+      "candidate_first": 42,
+      "fallbacks": 17,
+      "observed": 56,
+      "paired": 55,
+      "selected_any": 46,
+      "selected_first": 38,
+      "shift_flags": 6
+    },
+    "noisy": {
+      "baseline_first": 33,
+      "candidate_first": 32,
+      "fallbacks": 21,
+      "observed": 56,
+      "paired": 55,
+      "selected_any": 46,
+      "selected_first": 31,
+      "shift_flags": 4
+    },
+    "sparse": {
+      "baseline_first": 13,
+      "candidate_first": 13,
+      "fallbacks": 13,
+      "observed": 19,
+      "paired": 18,
+      "selected_any": 13,
+      "selected_first": 13,
+      "shift_flags": 0
+    },
+    "weekly": {
+      "baseline_first": 47,
+      "candidate_first": 49,
+      "fallbacks": 14,
+      "observed": 56,
+      "paired": 55,
+      "selected_any": 51,
+      "selected_first": 47,
+      "shift_flags": 0
+    }
+  }
+}

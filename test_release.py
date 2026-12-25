@@ -24,7 +24,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue((root/entry).is_file(), entry)
             self.assertFalse(entry.endswith((".ics", ".tmp", ".pdf")))
             if entry.endswith(".json"):
-                self.assertEqual(entry, "evidence/benchmark-v1.json")
+                self.assertIn(entry, ("evidence/benchmark-v1.json", "evidence/prediction-benchmark-v2.json"))
         for required in ("AGENTS.md", "CODEX_EVIDENCE_PACK.md", "Start-Demo.cmd", "VERSION"):
             self.assertIn(required, files)
 
