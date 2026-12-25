@@ -36,6 +36,7 @@ notice_dates.py
 notices.py
 planner.py
 scheduling.py
+simulation.py
 storage.py
 test_behaviour.py
 test_benchmark.py
@@ -49,10 +50,13 @@ test_phase2.py
 test_planner.py
 test_release.py
 test_storage.py
+test_simulation.py
 web/app.js
 web/chat.js
 web/hills.svg
 web/index.html
+web/simulation.html
+web/simulation.js
 web/style.css
 web_chat.py
 release-files.txt

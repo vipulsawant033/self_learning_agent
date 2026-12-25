@@ -64,3 +64,10 @@ The task was to explain local recommendations and visualize changes in outcomes.
 Commit `3aad3d6` used saved estimates and first forecasts to avoid hindsight from recomputing predictions. Equal groups of up to seven observations allow sparse histories to be compared without overlapping samples. Commit `24ecf09` added dashboard charts and expandable explanations.
 
 All 67 tests passed. Node checked the dashboard script. With temporary data, Chrome showed the empty state, synthetic labels and task explanations at desktop and mobile widths. Completing the sample project increased the evaluated task count from 19 to 20. These are functional checks using synthetic records.
+## Phase 15 adaptive simulation
+
+The task was to build an interactive 30-day replay of scheduling and learning. Codex used Python, JavaScript, Git and Chrome. The observable model was GPT-6 Luna. Reasoning effort and token usage are unknown.
+
+The implementation reuses the local scheduler and forecast rules with an in-memory synthetic history. A deterministic replay allows comparison with a baseline and avoids writing planner records. A purely scripted animation was considered but would not show the planner's actual decisions.
+
+Commit `10a1ccf` added the replay and tests. Commit `ac07d3f` added the timeline, scenario controls, explanations and chart. Verification covered 70 Python tests, JavaScript syntax checks and temporary-data Chrome checks at desktop and mobile widths. The meeting and urgent assignment were also tested on the same day to confirm the deadline shortfall.

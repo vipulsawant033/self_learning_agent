@@ -1,5 +1,14 @@
 # Two-minute competition walkthrough
 
+## Demonstrate adaptation in the local planner
+
+1. Run `python planner.py demo` and select **Explore 30-day simulation**.
+2. Select day 8 to see the unexpected meeting. Move the urgent assignment to day 8 and apply the changes. Return to day 8 to see the revised blocks and any overdue work.
+3. Play the timeline or select day 15 to see the routine change. Expand **Why these suggestions?** and compare the scenario with the baseline.
+4. Change the feedback to Helpful or Unhelpful and choose its day. Apply the changes and inspect the later suggestions. Restore defaults to repeat the walkthrough.
+
+The timeline is a deterministic synthetic replay. Forecast matches and effort errors describe this simulation only.
+
 ## Try the browser demo in 30 seconds
 
 1. Open the [public ChatGPT Sites demo](https://study-planner-vipul.metricbow256.chatgpt.site/). Tomorrow is already selected. The quiz gets 45 minutes before the meeting, leaving just 15 minutes that morning for the project.

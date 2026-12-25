@@ -1,5 +1,11 @@
 # Self-Learning Study Planner
 
+## Explore the 30-day simulation locally
+
+Run `python planner.py demo`, open the address printed in the terminal and select **Explore 30-day simulation**. Press **Play** or choose a day on the timeline. Change the meeting, routine, urgent assignment or feedback day and select **Apply changes** to replay the month.
+
+The simulation uses the same Python scheduling and prediction rules as the planner. It compares the scenario with a run without added events. All questions and work durations are synthetic. The simulation keeps its state in memory and leaves your planner records unchanged. The hosted Sites demo does not yet include this page.
+
 [![Try live demo](https://img.shields.io/badge/Try_live_demo-087F71?style=for-the-badge)](https://study-planner-vipul.metricbow256.chatgpt.site/)
 [![Download v1.0.0 ZIP](https://img.shields.io/badge/Download_v1.0.0_ZIP-163550?style=for-the-badge)](https://github.com/vipulsawant033/self_learning_agent/releases/download/v1.0.0/study-planner-1.0.0.zip)
 
