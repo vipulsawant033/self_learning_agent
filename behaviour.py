@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
 from scheduling import study_planner
+import prediction
 
 QUESTIONS = {
     "lectures": "Which lectures are scheduled?",
@@ -65,7 +66,7 @@ def context(data, day, now):
     return details
 
 
-def forecast(data, now):
+def legacy_forecast(data, now):
     day = now.date() + timedelta(days=1)
     details = context(data, day, now)
     days = defaultdict(dict)
@@ -112,18 +113,45 @@ def forecast(data, now):
     return ranked[:3], details
 
 
+def forecast_details(data, now):
+    legacy, details = legacy_forecast(data, now)
+    ranked, metadata = prediction.rank(data, now, details, QUESTIONS, legacy)
+    return ranked, details, metadata
+
+
+def forecast(data, now):
+    ranked, details, _ = forecast_details(data, now)
+    return ranked, details
+
+
+def save_forecast(data, now):
+    day = (now.date() + timedelta(days=1)).isoformat()
+    ranked, details, metadata = forecast_details(data, now)
+    if not ranked:
+        return ranked, details, metadata
+    records = data.setdefault("forecasts", [])
+    if not any(f["day"] == day for f in records):
+        records.append(dict(day=day, topics=[t for _, t, _ in ranked], votes={},
+                            candidate_topics=metadata["candidate_topics"],
+                            baseline_topics=metadata["baseline_topics"]))
+    record = next(f for f in records if f["day"] == day)
+    record["latest"] = [t for _, t, _ in ranked]
+    return ranked, details, metadata
+
+
 def predict_tomorrow(data, now):
     day = (now.date() + timedelta(days=1)).isoformat()
-    ranked, details = forecast(data, now)
+    ranked, details, metadata = save_forecast(data, now)
     print(f"Tomorrow {day}")
     if not ranked:
         print("No forecast yet. Add a question with ask or enter upcoming work.")
         return
-    records = data.setdefault("forecasts", [])
-    if not any(f["day"] == day for f in records):
-        records.append(dict(day=day, topics=[t for _, t, _ in ranked], votes={}))
-    record = next(f for f in records if f["day"] == day)
-    record["latest"] = [t for _, t, _ in ranked]
+    print(f"Candidate confidence {metadata['confidence']} ({metadata['confidence_score']}/100 heuristic); "
+          f"{metadata['observed_days']} observed days.")
+    if metadata["routine_changed"]:
+        print("Recent topic mix differs from the earlier routine.")
+    if metadata["fallback"]:
+        print("Using previous ranking:", metadata["reason"])
     for rank, (_, topic, reason) in enumerate(ranked, 1):
         print(f"{rank}. [{topic}] {QUESTIONS[topic]} ({reason})")
         for line in details[topic]:

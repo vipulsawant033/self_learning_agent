@@ -21,11 +21,13 @@ docs/development-lifecycle.md
 docs/evaluation-results.md
 docs/model-selection.md
 docs/problem-statement.md
+docs/prediction-evaluation.md
 docs/quality.md
 docs/testing-strategy.md
 documents.py
 evaluation.py
 evidence/benchmark-v1.json
+evidence/prediction-benchmark-v2.json
 evidence/prompts/README.md
 evidence/pull-requests.md
 evidence/replay.py
@@ -35,6 +37,8 @@ learning.py
 notice_dates.py
 notices.py
 planner.py
+prediction.py
+prediction_benchmark.py
 scheduling.py
 simulation.py
 storage.py
@@ -48,6 +52,7 @@ test_demo.py
 test_evaluation.py
 test_phase2.py
 test_planner.py
+test_prediction.py
 test_release.py
 test_storage.py
 test_simulation.py

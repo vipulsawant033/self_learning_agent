@@ -5,6 +5,30 @@ from dashboard import snapshot
 
 
 class DashboardTests(unittest.TestCase):
+    def test_save_and_rate_forecast(self):
+        import storage
+        from dashboard import change
+        from demo import sample
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from datetime import timedelta
+        with TemporaryDirectory() as folder, patch.object(storage, "DATA_FILE", Path(folder)/"data.json"):
+            storage.save_data(sample(datetime.now()))
+            change(dict(action="forecast"))
+            data = storage.read_data()
+            tomorrow = (datetime.now().date()+timedelta(days=1)).isoformat()
+            first = next(f for f in data["forecasts"] if f["day"] == tomorrow)
+            topic = first["latest"][0]
+            change(dict(action="forecast-feedback", topic=topic, vote=1))
+            change(dict(action="forecast"))
+            updated = next(f for f in storage.read_data()["forecasts"] if f["day"] == tomorrow)
+            for field in ("topics", "candidate_topics", "baseline_topics"):
+                self.assertEqual(first[field], updated[field])
+            self.assertEqual(updated["votes"][topic], 1)
+            with self.assertRaises(ValueError):
+                change(dict(action="forecast-feedback", topic=topic, vote=0))
+
     def setUp(self):
         self.now = datetime(2026, 12, 31, 15)
         self.data = dict(tasks=[], busy=[], availability=[], history=[])
