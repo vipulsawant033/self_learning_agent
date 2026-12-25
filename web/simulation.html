@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study planner · 30-day simulation</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/simulation.js"></script>
+</head>
+<body>
+<header><nav><strong>Study planner</strong><a href="/">Back to dashboard</a></nav></header>
+<main>
+<section id="hero"><small>Synthetic simulation</small><h1>Explore 30 study days</h1>
+<div id="summary">See how scheduling and predictions respond to changes.</div></section>
+<p>All tasks, study time and questions are generated for this simulation. Your planner records stay unchanged.</p>
+<div class="grid">
+<div>
+<section>
+<h2>Simulation timeline</h2>
+<div class="row sim-controls">
+<button id="play" class="primary">Play</button>
+<button id="previous">Previous</button><button id="following">Next</button>
+<button id="reset">Reset</button>
+</div>
+<label for="day">Day <b id="dayLabel">1 of 30</b></label>
+<input id="day" type="range" min="1" max="30" value="1">
+<div id="timeline" aria-label="Choose a simulation day"></div>
+<h3 id="dateLabel"></h3>
+<div id="events"></div>
+<h3>Study blocks</h3><div id="blocks"></div>
+</section>
+<section>
+<h2>Learning through this day</h2>
+<figure>
+<svg id="accuracyChart" viewBox="0 0 300 110" role="img" aria-label="Forecast match rate over time"></svg>
+<figcaption>Forecast match rate · scenario in green, baseline in blue</figcaption>
+</figure>
+<div id="metrics"></div>
+<details><summary>Why these suggestions?</summary><div id="suggestions"></div></details>
+<p>Forecasts are saved before the next day's question. Error uses completed tasks with saved estimates.</p>
+</section>
+</div>
+<div>
+<section>
+<h2>Change the scenario</h2>
+<form id="scenario">
+<div id="settings"></div>
+<label>Feedback on the selected day
+<select name="vote"><option value="-1">Unhelpful</option><option value="1">Helpful</option></select></label>
+<div class="row sim-controls"><button class="primary" type="submit">Apply changes</button>
+<button id="defaults" type="button">Restore defaults</button></div>
+</form>
+<p id="status" role="status"></p>
+</section>
+<section><h2>Compare with baseline</h2><div id="comparison"></div>
+<p>The baseline uses the same study rules without the added events or routine change.</p></section>
+</div>
+</div>
+</main>
+</body>
+</html>

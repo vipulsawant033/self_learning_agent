@@ -84,3 +84,16 @@ input[type=checkbox]{display:inline;width:auto}
 #learning progress{display:block;margin-top:5px;width:100%}
 #effortTrend label:first-of-type progress{accent-color:#bd7430}
 #questionTrend progress{accent-color:#426497}
+.sim-controls{flex-wrap:wrap;margin:14px 0}
+#day{width:100%;padding:0;accent-color:#205d4b}
+#timeline{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:12px 0}
+#timeline button{padding:5px 0}
+#timeline [aria-current]{background:#205d4b;color:white}
+#scenario label{display:block;margin:14px 0}
+#scenario select{padding:5px;margin-left:5px}
+#scenario input{accent-color:#205d4b}
+#blocks p,#events p{margin:6px 0}
+nav a{color:#205d4b}
+figure{margin:12px 0}
+#accuracyChart{width:100%;background:#f1f6ef;border-radius:12px;border-bottom:1px solid #bacbbd}
+figcaption{font-size:13px;color:#476b59}

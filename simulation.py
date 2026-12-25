@@ -103,6 +103,7 @@ def replay(settings):
                          topic=QUESTIONS[topic], predicted=QUESTIONS.get(first),
                          matched=first == topic if first else None, matches=matches, observed=day-1,
                          next_question=QUESTIONS[ranked[0][1]] if ranked else None,
+                         suggestions=[dict(question=QUESTIONS[t], reason=r) for _, t, r in ranked],
                          estimate=task["estimated_minutes"],
                          recommendation=task.get("prediction", {}).get("minutes"),
                          evaluated=len(errors), error=[round(sum(e[i] for e in errors)/len(errors), 1)
