@@ -83,6 +83,9 @@ function show(n) {
   line("metrics","Question today · "+row.topic);
   line("metrics","First saved prediction · "+(row.predicted || "None yet"));
   line("metrics","Tomorrow's first suggestion · "+(row.next_question || "None yet"));
+  line("metrics","Candidate confidence · "+row.confidence+
+    (row.routine_changed ? " · Routine change detected" : "")+
+    (row.fallback ? " · Previous ranking used" : ""));
   for (const item of row.suggestions) line("suggestions",item.question+" · "+item.reason);
   line("metrics","New task estimate · "+row.estimate+" min"+
     (row.recommendation===null?" · No saved prediction":" · Recommended "+row.recommendation+" min"));

@@ -11,7 +11,7 @@ import evaluation
 import simulation
 from web_chat import Chats
 
-from behaviour import forecast_details, outcomes
+from behaviour import forecast_details, outcomes, save_forecast
 from learning import baseline, completed, predict
 from scheduling import parse_time, study_planner
 from storage import read_data, save_data
@@ -93,10 +93,13 @@ def snapshot(data, now=None):
         for window in data.get(key, []):
             events.append(dict(start=window["start"], end=window["end"], kind="busy", title="Busy"))
     ranked, details, confidence = forecast_details(data, now)
+    tomorrow = (now.date() + timedelta(days=1)).isoformat()
+    saved = next((f for f in data.get("forecasts", []) if f["day"] == tomorrow), {})
     return dict(demo=data.get("demo", False), now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
                 forecast_info=confidence,
+                forecast_saved=saved.get("latest", saved.get("topics", [])),
                 analytics=analytics(data, now),
                 evaluation=evaluation.report(data, now, plan),
                 briefings=[briefing.cached(data, now.date() + timedelta(days=i)) for i in (0, 1)],
@@ -119,6 +122,22 @@ def change(body):
         planner.log_work(int(body["id"]), int(body["minutes"]), body.get("done") is True)
         return
     data = read_data()
+    if action == "forecast":
+        ranked, _, _ = save_forecast(data, datetime.now())
+        if not ranked:
+            raise ValueError("Add study questions or upcoming work first.")
+        save_data(data)
+        return
+    if action == "forecast-feedback":
+        tomorrow = (datetime.now().date() + timedelta(days=1)).isoformat()
+        record = next((f for f in data.get("forecasts", []) if f["day"] == tomorrow), None)
+        topic, vote = body["topic"], body["vote"]
+        if (not record or topic not in record.get("latest", record["topics"])
+                or type(vote) is not int or vote not in (-1, 1)):
+            raise ValueError("Save a forecast before rating its suggestions.")
+        record.setdefault("votes", {})[topic] = vote
+        save_data(data)
+        return
     if action == "name":
         data["display_name"] = body["name"].strip()[:40]
         save_data(data)

@@ -124,13 +124,11 @@ def forecast(data, now):
     return ranked, details
 
 
-def predict_tomorrow(data, now):
+def save_forecast(data, now):
     day = (now.date() + timedelta(days=1)).isoformat()
     ranked, details, metadata = forecast_details(data, now)
-    print(f"Tomorrow {day}")
     if not ranked:
-        print("No forecast yet. Add a question with ask or enter upcoming work.")
-        return
+        return ranked, details, metadata
     records = data.setdefault("forecasts", [])
     if not any(f["day"] == day for f in records):
         records.append(dict(day=day, topics=[t for _, t, _ in ranked], votes={},
@@ -138,7 +136,17 @@ def predict_tomorrow(data, now):
                             baseline_topics=metadata["baseline_topics"]))
     record = next(f for f in records if f["day"] == day)
     record["latest"] = [t for _, t, _ in ranked]
-    print(f"Candidate confidence {metadata['confidence']} (heuristic); "
+    return ranked, details, metadata
+
+
+def predict_tomorrow(data, now):
+    day = (now.date() + timedelta(days=1)).isoformat()
+    ranked, details, metadata = save_forecast(data, now)
+    print(f"Tomorrow {day}")
+    if not ranked:
+        print("No forecast yet. Add a question with ask or enter upcoming work.")
+        return
+    print(f"Candidate confidence {metadata['confidence']} ({metadata['confidence_score']}/100 heuristic); "
           f"{metadata['observed_days']} observed days.")
     if metadata["routine_changed"]:
         print("Recent topic mix differs from the earlier routine.")

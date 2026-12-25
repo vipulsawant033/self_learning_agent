@@ -99,13 +99,15 @@ def rank(data, now, details, topics, legacy):
     count = support.get(candidate[0][1], 0) if candidate else 0
     confidence = ("high" if count >= 7 and margin >= 0.15 else
                   "medium" if count >= 3 and margin >= 0.06 else "low")
+    confidence_score = round(100 * min(1, count/7) * min(1, margin/0.15))
     paired = paired_results(data, now)
     worse = len(paired) >= 5 and sum(b for _, b in paired) - sum(a for a, _ in paired) >= 2
     reason = ("recent candidate errors exceeded baseline" if worse else
               "limited evidence or close scores" if confidence == "low" else "")
     fallback = bool(reason and legacy)
     chosen = legacy if fallback else candidate
-    return chosen, dict(confidence=confidence, routine_changed=shifted, fallback=fallback,
+    return chosen, dict(confidence=confidence, confidence_score=confidence_score,
+                        routine_changed=shifted, fallback=fallback,
                         reason=reason if fallback else "", observed_days=len(days),
                         candidate_topics=[t for _, t, _ in candidate],
                         baseline_topics=[t for _, t, _ in legacy],

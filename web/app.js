@@ -75,6 +75,28 @@ function render() {
   $("forecast").innerHTML = data.forecasts.map(f=>`<details><summary>${questions[f.topic]}</summary>
     <p>${escapeText(f.reason)}</p>${f.lines.map(l=>"<div>"+escapeText(l)+"</div>").join("")}</details>`).join("") ||
     "<p>Add upcoming work or record questions with the planner CLI to start seeing suggestions.</p>";
+  const info = data.forecast_info;
+  $("forecastInfo").textContent = data.forecasts.length ?
+    `Candidate confidence · ${info.confidence} (${info.confidence_score}/100 heuristic) · ${info.observed_days} active days.`+
+    (info.routine_changed ? " Recent routine changed." : "")+
+    (info.fallback ? " Previous ranking used · "+info.reason+"." : "") :
+    "No suggestions yet.";
+  $("saveForecast").disabled = !data.forecasts.length;
+  $("saveForecast").textContent = data.forecast_saved.length ? "Update suggestions" : "Save forecast";
+  $("forecastStatus").textContent = data.forecast_saved.length ? "First forecast saved for evaluation." : "";
+  document.querySelectorAll("[data-rate-topic]").forEach(button => button.remove());
+  for (const f of data.forecasts) {
+    if (!data.forecast_saved.includes(f.topic)) continue;
+    const row = document.createElement("div");
+    row.dataset.rateTopic = f.topic;
+    for (const [label, vote] of [["Helpful",1],["Unhelpful",-1]]) {
+      const button = document.createElement("button");
+      button.textContent = label+" · "+questions[f.topic];
+      button.onclick = () => forecastAction({action:"forecast-feedback",topic:f.topic,vote});
+      row.append(button);
+    }
+    $("forecast").append(row);
+  }
   const {days, count, errors, effort, questions:history, observed, matches} = data.analytics;
   $("source").textContent = data.demo ? "Synthetic demo results" : "Your recorded outcomes";
   trend("effortTrend",effort,["Original","Predicted"]," min","completed tasks with saved predictions");
@@ -104,6 +126,19 @@ function render() {
   renderBriefings();
   week();
 }
+
+async function forecastAction(body) {
+  try {
+    const response = await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)});
+    if (!response.ok) throw Error(await response.text());
+    await load();
+    if (body.action==="forecast-feedback") $("forecastStatus").textContent = "Feedback saved.";
+  } catch (err) {
+    $("forecastStatus").textContent = err.message;
+  }
+}
+$("saveForecast").onclick = () => forecastAction({action:"forecast"});
 
 // Return calendar events that overlap the requested day.
 function events(day) {
