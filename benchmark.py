@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 from statistics import mean
 
-from behaviour import forecast, remember
+from behaviour import legacy_forecast, remember
 from learning import predict
 from scheduling import study_planner
 
@@ -40,7 +40,7 @@ def queries(sequence):
     for index, topic in enumerate(sequence):
         day = START + timedelta(days=index)
         if index:
-            ranked, _ = forecast(data, day - timedelta(hours=12))
+            ranked, _ = legacy_forecast(data, day - timedelta(hours=12))
             topics = [t for _, t, _ in ranked]
             baseline += counts.most_common(1)[0][0] == topic
             first += bool(topics) and topics[0] == topic

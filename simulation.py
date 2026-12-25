@@ -1,7 +1,7 @@
 """Replay a fixed synthetic study month through the planner's learning rules."""
 from datetime import datetime, timedelta
 
-from behaviour import QUESTIONS, forecast, remember
+from behaviour import QUESTIONS, forecast_details, remember
 from learning import predict
 from scheduling import study_planner
 
@@ -93,10 +93,12 @@ def replay(settings):
                 errors.append((abs(current["original_minutes"]-actual),
                                abs(current["prediction"]["minutes"]-actual)))
             cursor = finish
-        ranked, _ = forecast(data, stamp(20))
+        ranked, _, info = forecast_details(data, stamp(20))
         tomorrow = (date+timedelta(days=1)).date().isoformat()
         if ranked:
-            data["forecasts"].append(dict(day=tomorrow, topics=[t for _, t, _ in ranked], votes={}))
+            data["forecasts"].append(dict(day=tomorrow, topics=[t for _, t, _ in ranked], votes={},
+                                         candidate_topics=info["candidate_topics"],
+                                         baseline_topics=info["baseline_topics"]))
         overdue = [t["title"] for t in data["tasks"] if t["remaining_minutes"] and
                    datetime.fromisoformat(t["due"]) <= stamp(20)]
         rows.append(dict(day=day, date=date.date().isoformat(), events=events, blocks=blocks,
@@ -104,6 +106,8 @@ def replay(settings):
                          matched=first == topic if first else None, matches=matches, observed=day-1,
                          next_question=QUESTIONS[ranked[0][1]] if ranked else None,
                          suggestions=[dict(question=QUESTIONS[t], reason=r) for _, t, r in ranked],
+                         confidence=info["confidence"], routine_changed=info["routine_changed"],
+                         fallback=info["fallback"],
                          estimate=task["estimated_minutes"],
                          recommendation=task.get("prediction", {}).get("minutes"),
                          evaluated=len(errors), error=[round(sum(e[i] for e in errors)/len(errors), 1)

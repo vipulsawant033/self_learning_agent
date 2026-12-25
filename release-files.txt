@@ -35,6 +35,7 @@ learning.py
 notice_dates.py
 notices.py
 planner.py
+prediction.py
 scheduling.py
 simulation.py
 storage.py
@@ -48,6 +49,7 @@ test_demo.py
 test_evaluation.py
 test_phase2.py
 test_planner.py
+test_prediction.py
 test_release.py
 test_storage.py
 test_simulation.py

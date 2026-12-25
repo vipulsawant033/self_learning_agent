@@ -11,7 +11,7 @@ import evaluation
 import simulation
 from web_chat import Chats
 
-from behaviour import forecast, outcomes
+from behaviour import forecast_details, outcomes
 from learning import baseline, completed, predict
 from scheduling import parse_time, study_planner
 from storage import read_data, save_data
@@ -92,10 +92,11 @@ def snapshot(data, now=None):
     for key in ("busy", "calendar_busy"):
         for window in data.get(key, []):
             events.append(dict(start=window["start"], end=window["end"], kind="busy", title="Busy"))
-    ranked, details = forecast(data, now)
+    ranked, details, confidence = forecast_details(data, now)
     return dict(demo=data.get("demo", False), now=now.isoformat(timespec="minutes"), name=data.get("display_name", ""),
                 tasks=tasks, events=sorted(events, key=lambda e: e["start"]),
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
+                forecast_info=confidence,
                 analytics=analytics(data, now),
                 evaluation=evaluation.report(data, now, plan),
                 briefings=[briefing.cached(data, now.date() + timedelta(days=i)) for i in (0, 1)],

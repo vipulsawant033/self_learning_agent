@@ -81,7 +81,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(result["compared"], 8)
 
     def test_query_reranking(self):
-        from behaviour import forecast
+        from behaviour import legacy_forecast as forecast
         self.data.update(forecasts=[], interactions=[])
         for day in ["2026-12-15", "2026-12-16", "2026-12-17"]:
             self.data["forecasts"].append(dict(day=day, topics=["plan", "progress"]))
