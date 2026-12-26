@@ -61,9 +61,15 @@ def minutes(start, end):
 def priority_agent(tasks, slots):
     """Earliest deadline first protects near-term work when overloaded."""
     ranked = []
+    metrics = []
     for task in tasks:
         due = parse_time(task["due"])
         capacity = sum(minutes(a, min(b, due)) for a, b in slots if a < due)
+        metrics.append((task, due, capacity))
+    cursor = slots[0][0] if slots else None
+    protected = [due for task, due, capacity in metrics if cursor is not None and
+                 (due <= cursor + timedelta(minutes=60) or capacity - task["remaining_minutes"] < 30)]
+    for task, due, capacity in metrics:
         needed = task["remaining_minutes"]
         weight = task["weight"] if task["weight_unit"] == "%" else 0
         reason = f"due {task['due']}, {capacity} free minutes, {needed} needed"
@@ -71,10 +77,12 @@ def priority_agent(tasks, slots):
             reason += f", {weight:g}% of course grade"
         priority_due = due
         score = task.get("_preference", 0)
-        cursor = slots[0][0] if slots else due
         # Keep imminent deadlines and tasks with little spare capacity protected.
-        if score and due > cursor + timedelta(minutes=60) and capacity-needed >= 30:
+        if score and cursor is not None and due > cursor + timedelta(minutes=60) and capacity-needed >= 30:
             priority_due = due - timedelta(minutes=5*score)
+            earlier = [deadline for deadline in protected if deadline < due]
+            if earlier:
+                priority_due = max(priority_due, max(earlier) + timedelta(minutes=1))
             reason += f", feedback priority {score:+d}"
         ranked.append(((priority_due, capacity - needed, -weight), task, reason))
     return [(t, r) for _, t, r in sorted(ranked, key=lambda row: row[0])]

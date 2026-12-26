@@ -59,6 +59,15 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(plan[0]["task_id"], 1)
         self.assertEqual(plan[0]["end"], "2027-01-01T18:12")
 
+    def test_feedback_cannot_jump_protected_deadlines(self):
+        for due, later, needed in (("19:00", "19:01", 10), ("19:40", "19:42", 95)):
+            with self.subTest(due=due):
+                self.setUp()
+                self.data["tasks"][0].update(due="2027-01-01T"+due, remaining_minutes=needed)
+                self.data["tasks"][1].update(due="2027-01-01T"+later, remaining_minutes=10)
+                decisions.record(self.data, 2, "helpful", self.now)
+                self.assertEqual(study_planner(self.data, self.now)[0][0]["task_id"], 1)
+
     def test_history_snapshots_and_later_logs(self):
         decisions.save_plan(self.data, self.now)
         count = len(self.data["decisions"])
