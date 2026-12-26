@@ -97,3 +97,6 @@ nav a{color:#205d4b}
 figure{margin:12px 0}
 #accuracyChart{width:100%;background:#f1f6ef;border-radius:12px;border-bottom:1px solid #bacbbd}
 figcaption{font-size:13px;color:#476b59}
+.decision-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#decisionHistory details p{margin:6px 0}
+#savePlan{margin-top:10px}

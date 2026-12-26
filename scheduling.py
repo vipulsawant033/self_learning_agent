@@ -61,15 +61,30 @@ def minutes(start, end):
 def priority_agent(tasks, slots):
     """Earliest deadline first protects near-term work when overloaded."""
     ranked = []
+    metrics = []
     for task in tasks:
         due = parse_time(task["due"])
         capacity = sum(minutes(a, min(b, due)) for a, b in slots if a < due)
+        metrics.append((task, due, capacity))
+    cursor = slots[0][0] if slots else None
+    protected = [due for task, due, capacity in metrics if cursor is not None and
+                 (due <= cursor + timedelta(minutes=60) or capacity - task["remaining_minutes"] < 30)]
+    for task, due, capacity in metrics:
         needed = task["remaining_minutes"]
         weight = task["weight"] if task["weight_unit"] == "%" else 0
         reason = f"due {task['due']}, {capacity} free minutes, {needed} needed"
         if weight:
             reason += f", {weight:g}% of course grade"
-        ranked.append(((due, capacity - needed, -weight), task, reason))
+        priority_due = due
+        score = task.get("_preference", 0)
+        # Keep imminent deadlines and tasks with little spare capacity protected.
+        if score and cursor is not None and due > cursor + timedelta(minutes=60) and capacity-needed >= 30:
+            priority_due = due - timedelta(minutes=5*score)
+            earlier = [deadline for deadline in protected if deadline < due]
+            if earlier:
+                priority_due = max(priority_due, max(earlier) + timedelta(minutes=1))
+            reason += f", feedback priority {score:+d}"
+        ranked.append(((priority_due, capacity - needed, -weight), task, reason))
     return [(t, r) for _, t, r in sorted(ranked, key=lambda row: row[0])]
 
 
@@ -78,11 +93,18 @@ def scheduling_agent(tasks, slots):
     for i, (cursor, end) in enumerate(slots):
         while cursor < end:
             eligible = [t for t in tasks if t["remaining_minutes"] > 0
-                        and parse_time(t["due"]) > cursor]
+                        and parse_time(t["due"]) > cursor
+                        and (not t.get("_not_before") or parse_time(t["_not_before"]) <= cursor)]
+            releases = [parse_time(t["_not_before"]) for t in tasks if t["remaining_minutes"] > 0
+                        and t.get("_not_before") and cursor < parse_time(t["_not_before"]) < end
+                        and parse_time(t["due"]) > parse_time(t["_not_before"])]
             if not eligible:
-                break
+                if not releases:
+                    break
+                cursor = min(releases)
+                continue
             task, reason = priority_agent(eligible, [(cursor, end)] + slots[i+1:])[0]
-            limit = min(end, parse_time(task["due"]))
+            limit = min(end, parse_time(task["due"]), *releases)
             duration = min(30, task["remaining_minutes"], minutes(cursor, limit))
             if duration <= 0:
                 break
@@ -96,4 +118,14 @@ def scheduling_agent(tasks, slots):
 
 
 def study_planner(data, now=None):
-    return scheduling_agent(pending_tasks(data), available_slots(data, now))
+    import decisions
+    now = now or datetime.now()
+    deferred, ratings = decisions.policy(data, now)
+    tasks = pending_tasks(data)
+    for task in tasks:
+        if task["id"] in deferred:
+            task["_not_before"] = deferred[task["id"]]
+        score, _ = decisions.preference(task, ratings)
+        if score:
+            task["_preference"] = score
+    return scheduling_agent(tasks, available_slots(data, now))

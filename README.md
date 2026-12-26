@@ -1,5 +1,23 @@
 # Self-Learning Study Planner
 
+## Review and change study recommendations
+
+Run `python planner.py demo` or open your local dashboard. Use **Save plan to history** to keep the first study block for each task. Under a task, open **Give feedback or change timing** to mark it helpful or incorrect, reschedule it, skip today or restore its schedule.
+
+The **Decisions and feedback** panel shows saved suggestions, changes and work logged later. Ratings can adjust the priority of similar work. The planner protects imminent deadlines and tasks with little spare time. Skipping or rescheduling keeps the original deadline and can create a shortfall.
+
+The CLI supports the same actions.
+
+```sh
+python planner.py save-plan
+python planner.py decide 1 helpful
+python planner.py decide 1 skip
+python planner.py decide 1 restore
+python planner.py decisions
+```
+
+For rescheduling, use `python planner.py decide 1 reschedule --at YYYY-MM-DDTHH:MM` with a future local time before the task deadline. See [decision history and feedback](docs/decision-feedback.md) for details.
+
 ## Explore the 30-day simulation locally
 
 Run `python planner.py demo`, open the address printed in the terminal and select **Explore 30-day simulation**. Press **Play** or choose a day on the timeline. Change the meeting, routine, urgent assignment or feedback day and select **Apply changes** to replay the month.

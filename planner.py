@@ -3,6 +3,7 @@
 import argparse
 import behaviour
 import calendar_io
+import decisions
 import json
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -122,7 +123,7 @@ def log_work(task_id, minutes, done=False, remaining=None):
     task["remaining_minutes"] = 0 if done else max(0, task["remaining_minutes"] - minutes)
     if remaining is not None:
         task["remaining_minutes"] = remaining
-    logged_at = datetime.now().isoformat(timespec="minutes")
+    logged_at = datetime.now().isoformat(timespec="microseconds")
     if not task["remaining_minutes"]:
         task["completed_at"] = logged_at
     data["history"].append(dict(task_id=task_id, kind=task["kind"], logged_at=logged_at,
@@ -186,6 +187,12 @@ def main():
     briefing = commands.add_parser("briefing", help="Read a prepared briefing")
     briefing.add_argument("--tomorrow", action="store_true")
     commands.add_parser("evaluate", help="Review actual results and suggested next steps")
+    commands.add_parser("decisions", help="Review saved recommendations and subsequent work")
+    commands.add_parser("save-plan", help="Save the current recommendations for review")
+    decide = commands.add_parser("decide", help="Rate or change a study recommendation")
+    decide.add_argument("task_id", type=int)
+    decide.add_argument("choice", choices=decisions.RATINGS + decisions.CONTROLS)
+    decide.add_argument("--at", help="Earliest start for rescheduling, YYYY-MM-DDTHH:MM")
     chat = commands.add_parser("chat", help="Ask about local notes or your planner")
     chat.add_argument("files", nargs="*")
     chat.add_argument("--question", help="Ask once and exit")
@@ -232,6 +239,23 @@ def main():
 
 
 def dispatch(args):
+    if args.command in ("decisions", "save-plan", "decide"):
+        data = read_data()
+        if args.command == "decisions":
+            report = decisions.report(data, limit=None)
+            for row in report["rows"]:
+                print(f"#{row['id']} {row['time'][:19]} {row['action']} · {row['title']} "
+                      f"({row['later_minutes']} min logged later)")
+            print(f"Rated tasks {report['rated_tasks']} · later work on {report['worked']} · "
+                  f"later completions {report['finished']}")
+        else:
+            if args.command == "save-plan":
+                decisions.save_plan(data, datetime.now())
+            else:
+                decisions.record(data, args.task_id, args.choice, datetime.now(), args.at)
+            save_data(data)
+            print("Decision history saved.")
+        return
     if args.command == "demo":
         import demo
         return demo.run(args.port)
