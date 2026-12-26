@@ -147,7 +147,7 @@ function renderDecisions() {
   }
   for (const row of report.rows) {
     const panel = document.createElement("details"), title = document.createElement("summary");
-    title.textContent = row.time+" · "+row.action+" · "+row.title;
+    title.textContent = row.time.slice(0,19)+" · "+row.action+" · "+row.title;
     panel.append(title);
     const note = document.createElement("p");
     note.textContent = (row.block ? row.block.start+"–"+row.block.end+" · "+row.block.reason :

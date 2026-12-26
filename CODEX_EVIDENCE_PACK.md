@@ -80,3 +80,10 @@ Commit `3e43f5c` added recency weighting, routine detection and paired fallback.
 The previous ranking remains available for comparison. A fixed half-life was considered, with shorter decay chosen for detected routine changes. The benchmark compares actual rankings before each observed day. The synthetic sequences informed the weights, so the results require prospective validation. The changed-routine selection matched 38/55 days versus 25/55 for the previous ranking. The noisy selection matched 31/55 versus 33/55.
 
 All 78 tests passed. Node checked both dashboard scripts. Chrome exercised saving, rating and refreshing forecasts and the simulation at desktop and mobile widths using temporary records.
+## Phase 17 decision feedback
+
+The task was to record study recommendations, collect feedback and show later logged work. Codex used Python, JavaScript, Git and Chrome. The observable model was GPT-6 Luna. Reasoning effort and token usage are unknown.
+
+Commit `b723e81` added decision records and bounded scheduling preferences. Commit `3391752` added dashboard and CLI controls with outcome history. Commit `cbf601f` protected imminent and low-slack deadlines from feedback reordering. A later change records subsecond timestamps for new decisions and work logs.
+
+The implementation uses explicit saves and ratings to avoid recording every dashboard refresh. Outcome counts describe later work without attributing it to feedback. All 86 tests passed. Node checked the dashboard script. Chrome exercised save, helpful, incorrect, reschedule, restore and skip controls with temporary data at desktop and mobile widths.

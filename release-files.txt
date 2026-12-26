@@ -17,6 +17,7 @@ decisions.py
 demo.py
 docs/architecture.md
 docs/deployment.md
+docs/decision-feedback.md
 docs/design-decisions.md
 docs/development-lifecycle.md
 docs/evaluation-results.md

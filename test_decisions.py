@@ -87,10 +87,10 @@ class DecisionTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
         with TemporaryDirectory() as folder, patch.object(storage, "DATA_FILE", Path(folder)/"data.json"):
-            decisions.record(self.data, 1, "helpful", self.now.replace(second=10))
+            decisions.record(self.data, 1, "helpful", self.now.replace(second=10, microsecond=100))
             storage.save_data(self.data)
             with patch.object(planner, "datetime") as clock:
-                clock.now.return_value = self.now.replace(second=20)
+                clock.now.return_value = self.now.replace(second=10, microsecond=200)
                 planner.log_work(1, 10)
             report = decisions.report(storage.read_data())
             self.assertEqual((report["worked"], report["minutes"]), (1, 10))
@@ -99,3 +99,30 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(decisions.policy(self.data, self.now), ({}, []))
         decisions.record(self.data, 2, "helpful", self.now)
         self.assertEqual(decisions.policy(self.data, datetime(2027, 1, 16))[1], [])
+
+    def test_cli_decisions(self):
+        import json
+        import subprocess
+        import sys
+        from datetime import timedelta
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import planner
+        start = datetime.now().replace(second=0, microsecond=0) + timedelta(hours=1)
+        self.data["availability"] = [dict(start=start.isoformat(timespec="minutes"),
+                                         end=(start+timedelta(hours=2)).isoformat(timespec="minutes"))]
+        for task in self.data["tasks"]:
+            task["due"] = (start+timedelta(hours=3)).isoformat(timespec="minutes")
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"study_data.json"
+            path.write_text(json.dumps(self.data), encoding="utf8")
+            def run(*args):
+                return subprocess.run([sys.executable, "-X", "utf8", planner.__file__, *args],
+                                      cwd=folder, check=True, capture_output=True, encoding="utf8").stdout
+            run("save-plan")
+            run("decide", "1", "helpful")
+            run("decide", "1", "skip")
+            run("decide", "1", "restore")
+            self.assertIn("Rated tasks 1", run("decisions"))
+            actions = [e["action"] for e in json.loads(path.read_text(encoding="utf8"))["decisions"]]
+            self.assertTrue({"proposed", "helpful", "skip", "restore"} <= set(actions))

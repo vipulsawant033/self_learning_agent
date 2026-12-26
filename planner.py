@@ -123,7 +123,7 @@ def log_work(task_id, minutes, done=False, remaining=None):
     task["remaining_minutes"] = 0 if done else max(0, task["remaining_minutes"] - minutes)
     if remaining is not None:
         task["remaining_minutes"] = remaining
-    logged_at = datetime.now().isoformat(timespec="seconds")
+    logged_at = datetime.now().isoformat(timespec="microseconds")
     if not task["remaining_minutes"]:
         task["completed_at"] = logged_at
     data["history"].append(dict(task_id=task_id, kind=task["kind"], logged_at=logged_at,
@@ -244,7 +244,7 @@ def dispatch(args):
         if args.command == "decisions":
             report = decisions.report(data, limit=None)
             for row in report["rows"]:
-                print(f"#{row['id']} {row['time']} {row['action']} · {row['title']} "
+                print(f"#{row['id']} {row['time'][:19]} {row['action']} · {row['title']} "
                       f"({row['later_minutes']} min logged later)")
             print(f"Rated tasks {report['rated_tasks']} · later work on {report['worked']} · "
                   f"later completions {report['finished']}")

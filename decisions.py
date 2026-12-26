@@ -34,7 +34,7 @@ def append(data, task, action, now, block=None, until=None):
     event = dict(id=max((e["id"] for e in events), default=0)+1,
                  task_id=task["id"], title=task["title"], kind=task["kind"],
                  subject=task.get("subject", ""), due=task["due"],
-                 time=now.isoformat(timespec="seconds"), action=action)
+                 time=now.isoformat(timespec="microseconds"), action=action)
     if block:
         event["block"] = {key: block[key] for key in ("start", "end", "reason")}
     if until:
