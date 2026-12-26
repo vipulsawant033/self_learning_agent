@@ -9,6 +9,7 @@ from threading import Event, Lock, Thread
 import briefing
 import evaluation
 import simulation
+import decisions
 from web_chat import Chats
 
 from behaviour import forecast_details, outcomes, save_forecast
@@ -65,6 +66,7 @@ def explanation(task, reason):
 def snapshot(data, now=None):
     now = now or datetime.now()
     plan, left = study_planner(data, now)
+    deferred, _ = decisions.policy(data, now)
     reasons = {}
     for block in plan:
         reasons.setdefault(block["task_id"], block["reason"])
@@ -78,10 +80,15 @@ def snapshot(data, now=None):
                 events.append(dict(start=task["due"], end=end.isoformat(timespec="minutes"),
                                    title=title, kind="lecture", id=task["id"]))
             continue
+        why = explanation(task, reasons.get(task["id"])) if task["remaining_minutes"] else []
+        if task["id"] in deferred and task["id"] not in reasons:
+            why[0] = "Study deferred until " + deferred[task["id"]] + "."
         tasks.append(dict(id=task["id"], title=title, kind=task["kind"], due=task["due"],
                           subject=task.get("subject", ""), remaining=task["remaining_minutes"],
                           missing=missing.get(task["id"], 0),
-                          why=explanation(task, reasons.get(task["id"])) if task["remaining_minutes"] else []))
+                          scheduled=task["id"] in reasons,
+                          deferred_until=deferred.get(task["id"]),
+                          why=why))
     for block in plan:
         if (events and events[-1]["id"] == block["task_id"]
                 and events[-1]["end"] == block["start"]):
@@ -100,6 +107,7 @@ def snapshot(data, now=None):
                 forecasts=[dict(topic=t, reason=r, lines=details[t]) for _, t, r in ranked],
                 forecast_info=confidence,
                 forecast_saved=saved.get("latest", saved.get("topics", [])),
+                decisions=decisions.report(data),
                 analytics=analytics(data, now),
                 evaluation=evaluation.report(data, now, plan),
                 briefings=[briefing.cached(data, now.date() + timedelta(days=i)) for i in (0, 1)],
@@ -122,6 +130,13 @@ def change(body):
         planner.log_work(int(body["id"]), int(body["minutes"]), body.get("done") is True)
         return
     data = read_data()
+    if action in ("save-plan", "decision"):
+        if action == "save-plan":
+            decisions.save_plan(data, datetime.now())
+        else:
+            decisions.record(data, int(body["task_id"]), body["choice"], datetime.now(), body.get("until"))
+        planner.save_data(data)
+        return
     if action == "forecast":
         ranked, _, _ = save_forecast(data, datetime.now())
         if not ranked:

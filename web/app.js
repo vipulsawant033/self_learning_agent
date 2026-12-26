@@ -70,7 +70,15 @@ function render() {
     ${t.due<data.now?"<em>Overdue</em>":t.missing?"<em>"+t.missing+" min unscheduled</em>":""}
     <details><summary>Why this plan?</summary>
     ${t.why.map(line=>`<p>${escapeText(line)}</p>`).join("")}
-    <p>Earlier deadlines come first. Ties favour less spare time, then higher grade weight. The schedule uses remaining minutes.</p></details></div>
+    <p>Earlier deadlines come first. Recent ratings can adjust priority by up to 15 minutes for similar work when capacity allows. Imminent deadlines and low spare capacity remain protected.</p></details>
+    ${t.deferred_until ? "<p>Deferred until "+escapeText(t.deferred_until)+"</p>" : ""}
+    <details><summary>Give feedback or change timing</summary><div class="decision-actions">
+    ${t.scheduled ? `<button data-choice="helpful" data-task="${Number(t.id)}">Helpful</button>
+    <button data-choice="incorrect" data-task="${Number(t.id)}">Incorrect</button>` : ""}
+    <button data-choice="reschedule" data-task="${Number(t.id)}">Reschedule</button>
+    <button data-choice="skip" data-task="${Number(t.id)}">Skip today</button>
+    ${t.deferred_until ? `<button data-choice="restore" data-task="${Number(t.id)}">Restore schedule</button>` : ""}
+    </div></details></div>
     <button data-log="${Number(t.id)}" title="Log work">${Number(t.remaining)} min</button></div>`).join("") || "<p>No pending assignments or quizzes.</p>";
   $("forecast").innerHTML = data.forecasts.map(f=>`<details><summary>${questions[f.topic]}</summary>
     <p>${escapeText(f.reason)}</p>${f.lines.map(l=>"<div>"+escapeText(l)+"</div>").join("")}</details>`).join("") ||
@@ -124,8 +132,51 @@ function render() {
     metrics.append(term, detail);
   }
   renderBriefings();
+  renderDecisions();
   week();
 }
+
+function renderDecisions() {
+  const report = data.decisions, box = $("decisionHistory");
+  $("decisionSummary").textContent = report.rated_tasks+" rated tasks · "+report.worked+
+    " with later work · "+report.finished+" completed later · "+report.minutes+" min logged later.";
+  box.replaceChildren();
+  if (!report.rows.length) {
+    box.textContent = "Save a plan or give feedback on a task to start the history.";
+    return;
+  }
+  for (const row of report.rows) {
+    const panel = document.createElement("details"), title = document.createElement("summary");
+    title.textContent = row.time+" · "+row.action+" · "+row.title;
+    panel.append(title);
+    const note = document.createElement("p");
+    note.textContent = (row.block ? row.block.start+"–"+row.block.end+" · "+row.block.reason :
+      "No scheduled block at the time.")+(row.until ? " · Deferred until "+row.until : "")+
+      " · "+row.later_minutes+" min logged later"+(row.completed_later ? " · Completed later" : "");
+    panel.append(note);
+    box.append(panel);
+  }
+  if (report.total > report.rows.length) {
+    const note = document.createElement("p");
+    note.textContent = "Showing the latest "+report.rows.length+" of "+report.total+
+      " entries. Run planner.py decisions for the full history.";
+    box.append(note);
+  }
+}
+
+async function decisionAction(body) {
+  $("decisionStatus").textContent = "Saving…";
+  try {
+    const response = await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)});
+    if (!response.ok) throw Error(await response.text());
+    await load();
+    $("decisionStatus").textContent = "Decision saved.";
+  } catch (err) {
+    $("decisionStatus").textContent = err.message;
+  }
+}
+$("savePlan").onclick = () => decisionAction({action:"save-plan"});
 
 async function forecastAction(body) {
   try {
@@ -172,10 +223,12 @@ $("profile").onclick=()=>openForm("name");
 document.addEventListener("click",e=>{
   const button=e.target.closest("button");
   if(!button||!data)return;
-  const {day,open,log}=button.dataset;
+  const {day,open,log,choice,task}=button.dataset;
   if(day){selected=new Date(day+"T12:00");week()}
   if(open)openForm(open);
   if(log)openForm("log",log);
+  if(choice==="reschedule")openForm("decision-time",task);
+  else if(choice)decisionAction({action:"decision",choice,task_id:Number(task)});
 });
 
 // Build and display the appropriate modal form for the requested action.
@@ -183,16 +236,23 @@ function openForm(mode,id) {
   if(!data)return;
   action=mode;
   $("warning").textContent="";
-  $("heading").textContent={task:"Add task or lecture",availability:"Add time",name:"Personalize dashboard",log:"Log study time"}[mode];
+  $("heading").textContent={task:"Add task or lecture",availability:"Add time",name:"Personalize dashboard",log:"Log study time",
+    "decision-time":"Reschedule study"}[mode];
   const date=key(selected);
   const minutes='<label>Minutes<input required name="minutes" type="number" min="1" max="10080" value="30"></label>';
   const time=(label,name,hour)=>`<label>${label}<input required name="${name}" type="datetime-local" value="${date}T${hour}:00"></label>`;
   $("fields").innerHTML={
+    "decision-time":'<input type="hidden" name="task_id" value="'+Number(id)+'">'+
+      '<label>Earliest start<input required type="datetime-local" name="until"></label>',
     name:'<label>Display name<input name="name" maxlength="40"></label>',
     task:'<label>Title<input name="title" required maxlength="120"></label><label>Subject<input name="subject" maxlength="80"></label><label>Type<select name="kind"><option>assignment</option><option>quiz</option><option>lecture</option></select></label>'+time("Deadline or lecture start","due",21)+minutes,
     availability:'<label>Type<select name="window"><option value="availability">Available to study</option><option value="busy">Busy</option></select></label>'+time("Start","start",18)+time("End","end",20),
     log:'<label>Task<select name="id">'+pending.map(t=>`<option value="${Number(t.id)}" ${String(t.id)===id?"selected":""}>${escapeText(t.title)} (#${Number(t.id)}) · ${t.remaining} min left</option>`).join("")+'</select></label>'+minutes+'<label><input type="checkbox" name="done"> Finished early</label><span>Logging all remaining minutes completes the task.</span>'
   }[mode];
+  if (mode==="decision-time") {
+    const next = new Date(new Date(data.now).getTime()+60*60000);
+    form.elements.until.value = key(next)+"T"+String(next.getHours()).padStart(2,"0")+":"+String(next.getMinutes()).padStart(2,"0");
+  }
   if(mode==="name")form.elements.namedItem("name").value=data.name;
   if(mode==="log"){
     const picker=form.elements.namedItem("id");
@@ -208,6 +268,10 @@ form.onsubmit=async e=>{
   e.preventDefault();
   const body=Object.fromEntries(new FormData(form));
   body.action=body.window||action;
+  if (action==="decision-time") {
+    body.action="decision";
+    body.choice="reschedule";
+  }
   body.done=body.done==="on";
   $("submit").disabled=true;
   try {

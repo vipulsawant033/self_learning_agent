@@ -25,9 +25,15 @@
 <div>
 <section>
 <div class="row"><h2>Weekly schedule</h2><button data-open="availability">＋ Add time</button></div>
+<button id="savePlan">Save plan to history</button><p id="decisionStatus" role="status"></p>
 <div class="row week"><b id="month"></b><button id="today">Today</button><button id="prev" aria-label="Previous week">‹</button><button id="next" aria-label="Next week">›</button></div>
 <div id="days"></div>
 <div id="agenda"></div>
+</section>
+<section id="decisions">
+<small>Planner history</small><h2>Decisions and feedback</h2>
+<p id="decisionSummary"></p><div id="decisionHistory"></div>
+<p>Later work is counted from logged sessions after a rating. It does not establish that feedback caused the outcome.</p>
 </section>
 <section><div class="row"><h2>Task progress</h2><button id="log" data-open="log">Log work</button></div>
 <p id="progress"></p><progress id="bar" aria-label="Tasks completed"></progress></section>

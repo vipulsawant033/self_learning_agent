@@ -71,6 +71,21 @@ class DecisionTests(unittest.TestCase):
         self.assertTrue(row["completed_later"])
         self.assertIn("reason", row["block"])
 
+    def test_same_minute_work_is_observed(self):
+        import storage
+        import planner
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        with TemporaryDirectory() as folder, patch.object(storage, "DATA_FILE", Path(folder)/"data.json"):
+            decisions.record(self.data, 1, "helpful", self.now.replace(second=10))
+            storage.save_data(self.data)
+            with patch.object(planner, "datetime") as clock:
+                clock.now.return_value = self.now.replace(second=20)
+                planner.log_work(1, 10)
+            report = decisions.report(storage.read_data())
+            self.assertEqual((report["worked"], report["minutes"]), (1, 10))
+
     def test_legacy_and_expired_feedback(self):
         self.assertEqual(decisions.policy(self.data, self.now), ({}, []))
         decisions.record(self.data, 2, "helpful", self.now)

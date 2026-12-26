@@ -71,6 +71,8 @@ def record(data, task_id, action, now, until=None):
     if not task:
         raise ValueError("Choose a pending study task.")
     if action == "reschedule":
+        if not isinstance(until, str):
+            raise ValueError("Choose a time after now and before the deadline.")
         target = parse_time(until)
         if not now < target < parse_time(task["due"]):
             raise ValueError("Choose a time after now and before the deadline.")
@@ -99,3 +101,17 @@ def history(data):
         rows.append(dict(event, later_minutes=sum(h["actual_minutes"] for h in logs),
                          completed_later=bool(finished and datetime.fromisoformat(finished) > when)))
     return rows
+
+
+def report(data, limit=20):
+    rows = history(data)
+    counts = {action: sum(r["action"] == action for r in rows) for action in RATINGS + CONTROLS}
+    first_ratings = {}
+    for row in reversed(rows):
+        if row["action"] in RATINGS:
+            first_ratings.setdefault(row["task_id"], row)
+    return dict(counts=counts, rated_tasks=len(first_ratings),
+                worked=sum(r["later_minutes"] > 0 for r in first_ratings.values()),
+                finished=sum(r["completed_later"] for r in first_ratings.values()),
+                minutes=sum(r["later_minutes"] for r in first_ratings.values()),
+                rows=rows if limit is None else rows[:limit], total=len(rows))
