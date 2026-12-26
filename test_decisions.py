@@ -1,0 +1,77 @@
+import unittest
+from copy import deepcopy
+from datetime import datetime
+
+import decisions
+from scheduling import study_planner
+
+
+class DecisionTests(unittest.TestCase):
+    now = datetime(2027, 1, 1, 18)
+
+    def setUp(self):
+        self.data = dict(tasks=[
+            dict(id=1, title="Quiz A", subject="AI", kind="quiz", due="2027-01-01T20:00",
+                 remaining_minutes=30, estimated_minutes=30, weight_unit=None),
+            dict(id=2, title="Quiz B", subject="Statistics", kind="quiz", due="2027-01-01T20:04",
+                 remaining_minutes=30, estimated_minutes=30, weight_unit=None)],
+            availability=[dict(start="2027-01-01T18:00", end="2027-01-01T20:30")],
+            busy=[], history=[])
+
+    def test_feedback_changes_similar_priority_without_changing_tasks(self):
+        original = deepcopy(self.data["tasks"])
+        self.assertEqual(study_planner(self.data, self.now)[0][0]["task_id"], 1)
+        decisions.record(self.data, 2, "helpful", self.now)
+        plan, _ = study_planner(self.data, self.now)
+        self.assertEqual(plan[0]["task_id"], 2)
+        self.assertIn("feedback priority", plan[0]["reason"])
+        self.assertEqual(self.data["tasks"], original)
+        decisions.record(self.data, 2, "incorrect", self.now)
+        self.assertEqual(study_planner(self.data, self.now)[0][0]["task_id"], 1)
+
+    def test_deferral_splits_blocks_and_restore(self):
+        self.data["busy"] = [dict(start="2027-01-01T18:20", end="2027-01-01T18:40")]
+        self.data["availability"].append(dict(start="2027-01-01T18:30", end="2027-01-01T19:00"))
+        decisions.record(self.data, 1, "reschedule", self.now, "2027-01-01T19:10")
+        plan, _ = study_planner(self.data, self.now)
+        self.assertTrue(all(b["start"] >= "2027-01-01T19:10" for b in plan if b["task_id"] == 1))
+        self.assertTrue(all(b["end"] <= "2027-01-01T18:20" or b["start"] >= "2027-01-01T18:40"
+                            for b in plan))
+        decisions.record(self.data, 1, "restore", self.now)
+        self.assertEqual(study_planner(self.data, self.now)[0][0]["task_id"], 1)
+
+    def test_skip_deadline_and_cancelled_lecture(self):
+        self.data["tasks"].append(dict(id=3, title="Lecture", kind="lecture", due="2027-01-01T18:00",
+                                       estimated_minutes=60, lecture_status="cancelled"))
+        decisions.record(self.data, 1, "skip", self.now)
+        plan, left = study_planner(self.data, self.now)
+        self.assertEqual(plan[0]["start"], "2027-01-01T18:00")
+        self.assertEqual([t["id"] for t in left], [1])
+        self.assertEqual(decisions.policy(self.data, datetime(2027, 1, 2))[0], {})
+        with self.assertRaises(ValueError):
+            decisions.record(self.data, 2, "reschedule", self.now, "2027-01-01T20:04")
+        with self.assertRaises(ValueError):
+            decisions.record(self.data, 3, "skip", self.now)
+        self.data["tasks"][0]["due"] = "2027-01-01T18:12"
+        decisions.record(self.data, 2, "helpful", self.now)
+        decisions.record(self.data, 1, "restore", self.now)
+        plan, _ = study_planner(self.data, self.now)
+        self.assertEqual(plan[0]["task_id"], 1)
+        self.assertEqual(plan[0]["end"], "2027-01-01T18:12")
+
+    def test_history_snapshots_and_later_logs(self):
+        decisions.save_plan(self.data, self.now)
+        count = len(self.data["decisions"])
+        decisions.save_plan(self.data, self.now)
+        self.assertEqual(len(self.data["decisions"]), count)
+        self.data["history"].append(dict(task_id=1, actual_minutes=20, logged_at="2027-01-01T18:30"))
+        self.data["tasks"][0]["completed_at"] = "2027-01-01T18:30"
+        row = next(r for r in decisions.history(self.data) if r["task_id"] == 1)
+        self.assertEqual(row["later_minutes"], 20)
+        self.assertTrue(row["completed_later"])
+        self.assertIn("reason", row["block"])
+
+    def test_legacy_and_expired_feedback(self):
+        self.assertEqual(decisions.policy(self.data, self.now), ({}, []))
+        decisions.record(self.data, 2, "helpful", self.now)
+        self.assertEqual(decisions.policy(self.data, datetime(2027, 1, 16))[1], [])

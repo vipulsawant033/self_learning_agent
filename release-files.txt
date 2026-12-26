@@ -13,6 +13,7 @@ briefing.py
 calendar_io.py
 conversation.py
 dashboard.py
+decisions.py
 demo.py
 docs/architecture.md
 docs/deployment.md
@@ -48,6 +49,7 @@ test_briefing.py
 test_calendar.py
 test_chat.py
 test_dashboard.py
+test_decisions.py
 test_demo.py
 test_evaluation.py
 test_phase2.py
