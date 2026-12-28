@@ -8,8 +8,9 @@
 <script defer src="/simulation.js"></script>
 </head>
 <body>
-<header><nav><strong>Study planner</strong><a href="/">Back to dashboard</a></nav></header>
-<main>
+<a class="skip-link" href="#mainContent">Skip to simulation</a>
+<header><nav aria-label="Simulation navigation"><strong>Study planner</strong><a href="/">Back to dashboard</a></nav></header>
+<main id="mainContent" tabindex="-1">
 <section id="hero"><small>Synthetic simulation</small><h1>Explore 30 study days</h1>
 <div id="summary">See how scheduling and predictions respond to changes.</div></section>
 <p>All tasks, study time and questions are generated for this simulation. Your planner records stay unchanged.</p>
@@ -18,13 +19,13 @@
 <section>
 <h2>Simulation timeline</h2>
 <div class="row sim-controls">
-<button id="play" class="primary">Play</button>
+<button id="play" class="primary" aria-pressed="false">Play</button>
 <button id="previous">Previous</button><button id="following">Next</button>
 <button id="reset">Reset</button>
 </div>
 <label for="day">Day <b id="dayLabel">1 of 30</b></label>
 <input id="day" type="range" min="1" max="30" value="1">
-<div id="timeline" aria-label="Choose a simulation day"></div>
+<div id="timeline" role="group" aria-label="Choose a simulation day"></div>
 <h3 id="dateLabel"></h3>
 <div id="events"></div>
 <h3>Study blocks</h3><div id="blocks"></div>
@@ -33,7 +34,7 @@
 <h2>Learning through this day</h2>
 <figure>
 <svg id="accuracyChart" viewBox="0 0 300 110" role="img" aria-label="Forecast match rate over time"></svg>
-<figcaption>Forecast match rate · scenario in green, baseline in blue</figcaption>
+<figcaption>Forecast match rate · scenario in green, baseline in dashed blue</figcaption>
 </figure>
 <div id="metrics"></div>
 <details><summary>Why these suggestions?</summary><div id="suggestions"></div></details>

@@ -1,17 +1,21 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Study planner</title>
 <link rel="stylesheet" href="/style.css">
 <script defer src="/app.js"></script>
-<header><nav>
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip to dashboard</a>
+<header><nav aria-label="Planner navigation">
 <strong><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#205d4b"/><path fill="#ddf2c6" d="M6 8Q12 8 15 12V25Q11 21 6 21M26 8Q20 8 17 12V25Q21 21 26 21"/></svg>Study planner</strong>
 <button id="ask">✦ Ask planner</button>
 <button id="profile" title="Edit display name" aria-label="Edit display name">Me</button>
 <button class="primary" data-open="task">＋ Add task</button>
 </nav></header>
-<main>
+<main id="mainContent" tabindex="-1">
 <p id="demo" hidden><b>Demo · 30 days of synthetic data</b> · Edits disappear when the server stops.</p>
 <p id="error" role="alert" hidden></p>
 <section id="hero">
@@ -35,7 +39,7 @@
 <p id="decisionSummary"></p><div id="decisionHistory"></div>
 <p>Later work is counted from logged sessions after a rating. It does not establish that feedback caused the outcome.</p>
 </section>
-<section><div class="row"><h2>Task progress</h2><button id="log" data-open="log">Log work</button></div>
+<section><div class="row"><h2 id="taskProgressTitle" tabindex="-1">Task progress</h2><button id="log" data-open="log">Log work</button></div>
 <p id="progress"></p><progress id="bar" aria-label="Tasks completed"></progress></section>
 <section><small>Last seven days</small><h2 id="studyTotal"></h2>
 <div id="activity"></div></section>
@@ -61,11 +65,11 @@
 <section><h2>Daily briefings</h2><div id="briefings" aria-live="polite"></div></section>
 <section class="forecast"><small>✦ &nbsp; PERSONAL FORECAST</small><h2>Tomorrow’s questions</h2>
 <p id="forecastInfo"></p><div id="forecast"></div>
-<button id="saveForecast">Save forecast</button><p id="forecastStatus" role="status"></p></section>
+<button id="saveForecast">Save forecast</button><p id="forecastStatus" role="status" tabindex="-1"></p></section>
 </div>
 </div>
 </main>
-<dialog><form><div class="row"><h2 id="heading"></h2><button type="button" id="close" aria-label="Close">×</button></div>
+<dialog aria-labelledby="heading"><form><div class="row"><h2 id="heading"></h2><button type="button" id="close" aria-label="Close">×</button></div>
 <div id="fields"></div><p id="warning" role="alert"></p>
 <button class="primary" id="submit">Save</button></form></dialog>
 <dialog id="chat" aria-label="Study assistant">
@@ -77,4 +81,5 @@
 <form id="chatForm" class="row"><input aria-label="Question" placeholder="What is due tomorrow?" maxlength="1000" required id="question"><button class="primary">Send</button></form>
 </dialog>
 <script src="/chat.js"></script>
+</body>
 </html>
