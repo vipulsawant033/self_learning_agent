@@ -75,6 +75,8 @@ On [synthetic weekly queries](docs/quality.md), the first suggestion matched **4
 
 The published download above is v1.0.0. The current source includes the learning dashboard, adaptive simulation, query prediction and decision feedback. Build the 1.1.0 candidate from a clean Git checkout with `python build_release.py`. It packages the tracked files listed in `release-files.txt` from HEAD, then runs tests, the scheduling replay, benchmarks and HTTP checks in a temporary extraction. Successful builds write the ZIP and SHA-256 file to `dist/`. After any merge, rebuild from the exact commit selected for publication.
 
+See [keyboard navigation and accessibility checks](docs/accessibility.md) for the tested controls and remaining audit limitations.
+
 ## Run the Python demo locally
 
 Run `python planner.py demo` and open [the sample dashboard](http://127.0.0.1:8766/). It starts on tomorrow's agenda with a temporary 30-day synthetic history. Stop with Ctrl+C and restart to reset. Your regular planner records stay separate.

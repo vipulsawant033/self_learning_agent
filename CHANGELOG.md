@@ -4,6 +4,7 @@ These milestones describe development history. They are not versioned releases.
 
 | Milestone | What changed |
 | --- | --- |
+| Phase 18 · Accessibility and release | Keyboard focus and responsive controls, page structure checks and 1.1.0 release preparation. |
 | Phase 17 · Decision feedback | Save study suggestions, rate or defer tasks and review subsequent logged work. |
 | Phase 16 · Adaptive prediction | Recent and weekday topic weighting, routine change detection, confidence and fallback indicators, forecast feedback and synthetic comparisons. |
 | Phase 15 · Adaptive simulation | Replay 30 synthetic days with adjustable events, forecast comparisons and a local timeline. |

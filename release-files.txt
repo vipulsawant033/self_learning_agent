@@ -16,6 +16,7 @@ dashboard.py
 decisions.py
 demo.py
 docs/architecture.md
+docs/accessibility.md
 docs/deployment.md
 docs/decision-feedback.md
 docs/design-decisions.md

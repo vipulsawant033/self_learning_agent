@@ -87,3 +87,10 @@ The task was to record study recommendations, collect feedback and show later lo
 Commit `b723e81` added decision records and bounded scheduling preferences. Commit `3391752` added dashboard and CLI controls with outcome history. Commit `cbf601f` protected imminent and low-slack deadlines from feedback reordering. A later change records subsecond timestamps for new decisions and work logs.
 
 The implementation uses explicit saves and ratings to avoid recording every dashboard refresh. Outcome counts describe later work without attributing it to feedback. All 86 tests passed. Node checked the dashboard script. Chrome exercised save, helpful, incorrect, reschedule, restore and skip controls with temporary data at desktop and mobile widths.
+## Phase 18 accessibility and release
+
+The task was to polish the local interface and prepare the 1.1.0 source release. Codex used Python, JavaScript, Git and Chrome. The observable model was GPT-6 Luna. Reasoning effort and token usage are unknown.
+
+Commit `ca840f1` added keyboard focus, landmarks and responsive controls. Commit `df5749e` fixed duplicate chat and learning label IDs and added page structure tests. Commit `9f3412f` updated release preparation and CI checks.
+
+The existing native dialogs were retained for keyboard interaction. A full accessibility conformance audit remains outside these checks. Chrome exercised the documented controls with temporary data at four viewport widths. All 87 Python tests and three JavaScript syntax checks passed. Local combined statement and branch coverage was 83.2% with Python 3.15 and coverage 7.18.0. A local archive build verified the extracted tests, benchmarks and demo requests. The public release and hosted demo remain unchanged.
