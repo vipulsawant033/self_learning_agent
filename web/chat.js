@@ -32,7 +32,7 @@
       } else bubble(error.message,"reply");
     } finally {
       controls.forEach(c => c.disabled = false);
-      question.focus();
+      if (chat.open) question.focus();
     }
   }
   el("ask").onclick = () => {

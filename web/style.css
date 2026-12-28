@@ -100,3 +100,23 @@ figcaption{font-size:13px;color:#476b59}
 .decision-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #decisionHistory details p{margin:6px 0}
 #savePlan{margin-top:10px}
+.skip-link{position:absolute;top:8px;left:8px;z-index:10;transform:translateY(-160%);background:#fff;color:#193c33;padding:12px 16px;border:2px solid #205d4b;border-radius:8px}
+.skip-link:focus{transform:translateY(0)}
+:focus-visible{outline:3px solid #9a4d12;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.65}
+a{text-underline-offset:3px}
+.decision-actions button,#forecast [data-rate-topic] button{margin:3px}
+#forecast [data-rate-topic]{display:flex;flex-wrap:wrap;margin:8px 0}
+#tasks [tabindex="-1"]:focus,#taskProgressTitle:focus,#forecastStatus:focus{outline:3px solid #9a4d12;outline-offset:3px}
+@media(max-width:520px){
+  #days{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #days button,#timeline button{min-height:44px}
+  #timeline{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .entry{flex-wrap:wrap}
+  .entry>div{flex-basis:65%}
+  .decision-actions button{min-height:44px}
+  dialog{max-height:90vh;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}

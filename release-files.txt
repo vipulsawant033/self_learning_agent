@@ -16,6 +16,7 @@ dashboard.py
 decisions.py
 demo.py
 docs/architecture.md
+docs/accessibility.md
 docs/deployment.md
 docs/decision-feedback.md
 docs/design-decisions.md
@@ -55,6 +56,7 @@ test_demo.py
 test_evaluation.py
 test_phase2.py
 test_planner.py
+test_presentation.py
 test_prediction.py
 test_release.py
 test_storage.py

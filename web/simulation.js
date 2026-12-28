@@ -36,12 +36,13 @@ function stop() {
   if (timer !== null) clearInterval(timer);
   timer = null;
   el("play").textContent = "Play";
+  el("play").setAttribute("aria-pressed","false");
 }
 
 function chart(n) {
   const svg = el("accuracyChart"), ns = "http://www.w3.org/2000/svg";
   svg.replaceChildren();
-  for (const [series, color] of [[result.days,"#205d4b"],[result.baseline,"#426497"]]) {
+  for (const [series, color, dashed] of [[result.days,"#205d4b",false],[result.baseline,"#426497",true]]) {
     const points = series.slice(0,n).map((row,i) => row.observed ?
       (10+i*280/29)+","+(100-90*row.matches/row.observed) : null).filter(Boolean);
     const path = document.createElementNS(ns,"polyline");
@@ -49,6 +50,7 @@ function chart(n) {
     path.setAttribute("fill","none");
     path.setAttribute("stroke",color);
     path.setAttribute("stroke-width","3");
+    if (dashed) path.setAttribute("stroke-dasharray","6 4");
     svg.append(path);
   }
   svg.setAttribute("aria-label",n===1 ? "No observed forecast days yet" :
@@ -61,6 +63,7 @@ function show(n) {
   day = Math.max(1, Math.min(30,n));
   const row = result.days[day-1], base = result.baseline[day-1];
   el("day").value = day;
+  el("day").setAttribute("aria-valuetext","Day "+day+" of 30");
   el("dayLabel").textContent = day+" of 30";
   el("dateLabel").textContent = "Day "+day+" · "+row.date;
   el("previous").disabled = day===1;
@@ -131,6 +134,7 @@ el("play").onclick = () => {
   if (timer !== null) return stop();
   if (day===30) show(1);
   el("play").textContent = "Pause";
+  el("play").setAttribute("aria-pressed","true");
   timer = setInterval(() => {show(day+1); if (day===30) stop();}, 900);
 };
 settings(defaults);

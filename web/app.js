@@ -65,7 +65,8 @@ function render() {
   $("bar").max = data.tasks.length||1;
   $("bar").value = done;
   $("log").disabled = !pending.length;
-  $("tasks").innerHTML = pending.map(t=>`<div class="entry"><div><b>${escapeText(t.title)}</b>
+  $("tasks").innerHTML = pending.map(t=>`<div class="entry" id="task-${Number(t.id)}" tabindex="-1"
+    role="group" aria-labelledby="task-title-${Number(t.id)}"><div><b id="task-title-${Number(t.id)}">${escapeText(t.title)}</b>
     <span>${escapeText(t.subject||t.kind)} · ${short(new Date(t.due))}, ${t.due.slice(11,16)}</span>
     ${t.due<data.now?"<em>Overdue</em>":t.missing?"<em>"+t.missing+" min unscheduled</em>":""}
     <details><summary>Why this plan?</summary>
@@ -106,7 +107,7 @@ function render() {
     $("forecast").append(row);
   }
   const {days, count, errors, effort, questions:history, observed, matches} = data.analytics;
-  $("source").textContent = data.demo ? "Synthetic demo results" : "Your recorded outcomes";
+  $("learningSource").textContent = data.demo ? "Synthetic demo results" : "Your recorded outcomes";
   trend("effortTrend",effort,["Original","Predicted"]," min","completed tasks with saved predictions");
   $("matchRate").textContent = observed ?
     `First topic matched on ${matches} of ${observed} observed days · ${Math.round(matches*1000/observed)/10}%` :
@@ -172,6 +173,7 @@ async function decisionAction(body) {
     if (!response.ok) throw Error(await response.text());
     await load();
     $("decisionStatus").textContent = "Decision saved.";
+    if (body.task_id) $("task-"+body.task_id)?.focus({preventScroll:true});
   } catch (err) {
     $("decisionStatus").textContent = err.message;
   }
@@ -184,7 +186,10 @@ async function forecastAction(body) {
       body:JSON.stringify(body)});
     if (!response.ok) throw Error(await response.text());
     await load();
-    if (body.action==="forecast-feedback") $("forecastStatus").textContent = "Feedback saved.";
+    if (body.action==="forecast-feedback") {
+      $("forecastStatus").textContent = "Feedback saved.";
+      $("forecastStatus").focus({preventScroll:true});
+    }
   } catch (err) {
     $("forecastStatus").textContent = err.message;
   }
@@ -202,7 +207,8 @@ function week() {
   $("month").textContent = short(monday)+" – "+short(shift(monday,6))+", "+shift(monday,6).getFullYear();
   $("days").innerHTML = Array.from({length:7},(_,i)=>{
     const d=shift(monday,i), on=key(d)===key(selected);
-    return `<button data-day="${key(d)}" class="${on?"selected":""}" aria-pressed="${on}">${fmt(d,{weekday:"short"})}<b>${d.getDate()}</b><i class="${events(d).length?"active":""}"></i></button>`;
+    return `<button data-day="${key(d)}" class="${on?"selected":""}" aria-pressed="${on}"
+      aria-label="${fmt(d,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}">${fmt(d,{weekday:"short"})}<b>${d.getDate()}</b><i aria-hidden="true" class="${events(d).length?"active":""}"></i></button>`;
   }).join("");
   const day=key(selected);
   const windows=data.availability.filter(w=>w.start<key(shift(selected,1))+"T00:00" && w.end>day+"T00:00");
@@ -224,7 +230,11 @@ document.addEventListener("click",e=>{
   const button=e.target.closest("button");
   if(!button||!data)return;
   const {day,open,log,choice,task}=button.dataset;
-  if(day){selected=new Date(day+"T12:00");week()}
+  if(day){
+    selected=new Date(day+"T12:00");
+    week();
+    $("days").querySelector(`[data-day="${day}"]`)?.focus();
+  }
   if(open)openForm(open);
   if(log)openForm("log",log);
   if(choice==="reschedule")openForm("decision-time",task);
@@ -279,6 +289,10 @@ form.onsubmit=async e=>{
     if(!res.ok)throw Error(await res.text());
     dialog.close();
     await load();
+    if (body.task_id || (body.action==="log" && body.id)) {
+      const taskId = body.task_id || body.id;
+      ($("task-"+taskId) || $("taskProgressTitle")).focus({preventScroll:true});
+    }
   }catch(err){$("warning").textContent=err.message}
   finally{$("submit").disabled=false}
 };

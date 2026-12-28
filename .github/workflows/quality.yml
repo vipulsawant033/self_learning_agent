@@ -45,8 +45,10 @@ jobs:
           node-version: "22"
       - run: node --check web/app.js
       - run: node --check web/chat.js
+      - run: node --check web/simulation.js
       - run: python -m pip install coverage==7.18.0
       - run: python benchmark.py > benchmark-results.json
+      - run: python prediction_benchmark.py > prediction-results.json
       - run: python -m coverage run -m unittest -v
       - run: python -m coverage xml
       - run: python -m coverage report --fail-under=80
@@ -57,4 +59,5 @@ jobs:
           path: |
             coverage.xml
             benchmark-results.json
+            prediction-results.json
           retention-days: 14
