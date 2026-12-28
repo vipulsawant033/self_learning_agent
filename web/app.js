@@ -107,7 +107,7 @@ function render() {
     $("forecast").append(row);
   }
   const {days, count, errors, effort, questions:history, observed, matches} = data.analytics;
-  $("source").textContent = data.demo ? "Synthetic demo results" : "Your recorded outcomes";
+  $("learningSource").textContent = data.demo ? "Synthetic demo results" : "Your recorded outcomes";
   trend("effortTrend",effort,["Original","Predicted"]," min","completed tasks with saved predictions");
   $("matchRate").textContent = observed ?
     `First topic matched on ${matches} of ${observed} observed days · ${Math.round(matches*1000/observed)/10}%` :

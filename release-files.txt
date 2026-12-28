@@ -55,6 +55,7 @@ test_demo.py
 test_evaluation.py
 test_phase2.py
 test_planner.py
+test_presentation.py
 test_prediction.py
 test_release.py
 test_storage.py
