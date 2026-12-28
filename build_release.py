@@ -21,7 +21,7 @@ def git(*args):
 def smoke(folder):
     python = [sys.executable, "-X", "utf8"]
     for args in (["planner.py", "--version"], ["-m", "unittest", "-v"],
-                 ["evidence/replay.py"], ["benchmark.py"]):
+                 ["evidence/replay.py"], ["benchmark.py"], ["prediction_benchmark.py"]):
         subprocess.run(python + args, cwd=folder, timeout=180, check=True)
     with subprocess.Popen(python + ["planner.py", "demo", "--port", "0"],
                           cwd=folder, env=dict(os.environ, TEMP=str(folder), TMP=str(folder), TMPDIR=str(folder)),
@@ -32,11 +32,15 @@ def smoke(folder):
             if not match:
                 raise RuntimeError("Demo startup failed")
             port = int(match[1])
-            for path in ["/", "/style.css", "/app.js", "/chat.js", "/hills.svg", "/api", "/chat"]:
+            for path in ["/", "/style.css", "/app.js", "/chat.js", "/hills.svg", "/api",
+                         "/simulation", "/simulation.js", "/chat", "/simulate"]:
                 conn = HTTPConnection("127.0.0.1", port, timeout=10)
                 try:
                     if path == "/chat":
                         conn.request("POST", path, json.dumps({"question": "What is due tomorrow?"}),
+                                     {"Content-Type": "application/json", "Origin": f"http://127.0.0.1:{port}"})
+                    elif path == "/simulate":
+                        conn.request("POST", path, json.dumps({}),
                                      {"Content-Type": "application/json", "Origin": f"http://127.0.0.1:{port}"})
                     else:
                         conn.request("GET", path)
@@ -48,6 +52,8 @@ def smoke(folder):
                         raise RuntimeError("Expected isolated demo data")
                     if path == "/chat" and "Probability quiz" not in json.loads(payload)["answer"]:
                         raise RuntimeError("Unexpected sample answer")
+                    if path == "/simulate" and len(json.loads(payload)["days"]) != 30:
+                        raise RuntimeError("Expected 30 simulation days")
                 finally:
                     conn.close()
         finally:

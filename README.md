@@ -69,11 +69,11 @@ In a [90-minute replay](docs/evaluation-results.md), the revised schedule gave t
 
 On [synthetic weekly queries](docs/quality.md), the first suggestion matched **44 of 55** days versus **23 of 55** for the frequency baseline. Reversing the routine halfway reduced matches to **28 of 55**. These simulations measure scheduling and prediction behaviour only.
 
-## Release 1.0.0
+## Release 1.1.0 preparation
 
 [Start here](START_HERE.md) · [Release notes](RELEASE_NOTES.md) · [Two-minute walkthrough](docs/demo-script.md) · [Submission draft](docs/submission.md)
 
-To build from a clean Git checkout, run `python build_release.py`. It packages the tracked files listed in `release-files.txt` from HEAD, then runs tests, the scheduling replay, benchmarks and HTTP checks in a temporary extraction. Successful builds write the ZIP and SHA-256 file to `dist/`. After any merge, rebuild from the exact commit selected for publication.
+The published download above is v1.0.0. The current source includes the learning dashboard, adaptive simulation, query prediction and decision feedback. Build the 1.1.0 candidate from a clean Git checkout with `python build_release.py`. It packages the tracked files listed in `release-files.txt` from HEAD, then runs tests, the scheduling replay, benchmarks and HTTP checks in a temporary extraction. Successful builds write the ZIP and SHA-256 file to `dist/`. After any merge, rebuild from the exact commit selected for publication.
 
 ## Run the Python demo locally
 

@@ -1,6 +1,8 @@
-# Self-Learning Study Planner 1.0.0
+# Self-Learning Study Planner 1.1.0
 
-[Open the browser demo](https://study-planner-vipul.metricbow256.chatgpt.site/) · [Watch the walkthrough](docs/demo-script.md) · [Get the v1.0.0 ZIP and SHA-256 checksum](https://github.com/vipulsawant033/self_learning_agent/releases/tag/v1.0.0)
+[Open the browser demo](https://study-planner-vipul.metricbow256.chatgpt.site/) · [Watch the walkthrough](docs/demo-script.md) · [Get the published v1.0.0 release](https://github.com/vipulsawant033/self_learning_agent/releases/tag/v1.0.0)
+
+This guide covers the 1.1.0 source candidate. Its local dashboard includes learning insights, a 30-day simulation, forecast feedback and decision history. The hosted demo remains at its earlier version.
 
 The browser demo resets on reload. To keep your own study history, use the personal dashboard described below.
 

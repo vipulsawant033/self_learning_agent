@@ -5,6 +5,7 @@ omit =
     test_*.py
     evidence/*
     benchmark.py
+    prediction_benchmark.py
     .venv/*
 
 [report]
