@@ -16,6 +16,7 @@ def run(script, folder, *args, answers=""):
     # Execute the CLI in its isolated temporary directory and capture text output.
     result = subprocess.run([sys.executable, "-X", "utf8", str(script), *args],
                             input=answers, cwd=folder, capture_output=True, encoding="utf8")
+    # Fail visibly instead of letting a replay continue with incomplete CLI output.
     if result.returncode:
         raise RuntimeError(result.stderr)
     return result.stdout.strip()
@@ -27,7 +28,7 @@ def scenario(historical):
         folder = Path(tmp)
         script = ROOT / "planner.py"
         if historical:
-            # Fetch only the known prior planner from this local repository.
+            # Load the known prior implementation directly from the local Git history.
             script = folder / "planner.py"
             script.write_bytes(subprocess.check_output(
                 ["git", "show", "4f8f677:planner.py"], cwd=ROOT))
@@ -41,9 +42,11 @@ def scenario(historical):
 
         # Historical and current planners are expected to produce different forecasts.
         if historical:
+            # Verify the earlier planner's original, less responsive estimate.
             if "AI needs 45 more minutes" not in first or "ML needs 150 more minutes" not in first:
                 raise AssertionError(first)
             return
+        # Verify the current planner prioritizes AI and reports the ML shortfall.
         if "AI (#1)" not in first or "ML needs 195 more minutes" not in first:
             raise AssertionError(first)
 
@@ -52,6 +55,7 @@ def scenario(historical):
         revised = run(script, folder, "plan")
         print("\nAfter a 15-minute meeting")
         print(revised)
+        # The meeting should remove AI's conflict and increase ML's unmet study time.
         if "AI needs" in revised or "ML needs 210 more minutes" not in revised:
             raise AssertionError(revised)
 
