@@ -1,8 +1,12 @@
+// 30-day simulation client: render scenario results and control timeline playback.
+
+// Cache DOM access and define the available scenario events and defaults.
 const el = id => document.getElementById(id);
 const defaults = {meeting:8, routine:15, urgent:12, feedback:19, vote:-1};
 const names = {meeting:"Unexpected meeting", routine:"Change study routine", urgent:"Urgent assignment", feedback:"Rate previous suggestion"};
 let result, day = 1, timer = null;
 
+// Build enabled/day controls for each configurable scenario event.
 function settings(values) {
   el("settings").replaceChildren();
   for (const [key, name] of Object.entries(names)) {
@@ -26,12 +30,14 @@ function settings(values) {
   el("scenario").elements.vote.value = values.vote;
 }
 
+// Append a text element to a named output container.
 function line(parent, text, tag="p") {
   const node = document.createElement(tag);
   node.textContent = text;
   el(parent).append(node);
 }
 
+// Stop timeline playback and restore the play button state.
 function stop() {
   if (timer !== null) clearInterval(timer);
   timer = null;
@@ -39,6 +45,7 @@ function stop() {
   el("play").setAttribute("aria-pressed","false");
 }
 
+// Draw scenario and baseline forecast match rates through the selected day.
 function chart(n) {
   const svg = el("accuracyChart"), ns = "http://www.w3.org/2000/svg";
   svg.replaceChildren();
@@ -58,6 +65,7 @@ function chart(n) {
     " matches, baseline "+result.baseline[n-1].matches+" of "+result.baseline[n-1].observed);
 }
 
+// Render all simulation details for one selected day.
 function show(n) {
   if (!result) return;
   day = Math.max(1, Math.min(30,n));
@@ -70,6 +78,8 @@ function show(n) {
   el("following").disabled = day===30;
   for (const id of ["events","blocks","metrics","comparison","timeline","suggestions"]) el(id).replaceChildren();
   chart(day);
+
+  // Rebuild accessible buttons for direct day selection.
   for (let i=1; i<=30; i++) {
     const button = document.createElement("button");
     button.textContent = i;
@@ -78,6 +88,8 @@ function show(n) {
     button.onclick = () => {stop(); show(i); el("timeline").children[i-1].focus();};
     el("timeline").append(button);
   }
+
+  // List today's scenario events, feedback, and scheduled study blocks.
   if (!row.events.length) line("events","No scenario changes today.");
   for (const event of row.events) line("events",event);
   if (row.feedback) line("events","Feedback recorded · "+(row.feedback.vote>0?"Helpful":"Unhelpful"));
@@ -92,13 +104,17 @@ function show(n) {
   for (const item of row.suggestions) line("suggestions",item.question+" · "+item.reason);
   line("metrics","New task estimate · "+row.estimate+" min"+
     (row.recommendation===null?" · No saved prediction":" · Recommended "+row.recommendation+" min"));
+  // Compare original and predicted task estimates only when evaluated tasks exist.
   line("metrics","Average error · "+(row.error.length ?
     "Original "+row.error[0]+" min, predicted "+row.error[1]+" min ("+row.evaluated+" tasks)" : "No evaluated tasks yet"));
+
+  // Show scenario-versus-baseline forecasting and overdue-task results.
   line("comparison","Scenario · "+row.matches+"/"+row.observed+" forecast matches · "+row.overdue.length+" overdue tasks");
   line("comparison","Baseline · "+base.matches+"/"+base.observed+" forecast matches · "+base.overdue+" overdue tasks");
   if (row.overdue.length) line("comparison","Overdue · "+row.overdue.join(", "));
 }
 
+// Run the server simulation and switch the page to the first day.
 async function run(values) {
   stop();
   el("status").textContent = "Running simulation…";
@@ -118,12 +134,15 @@ async function run(values) {
   }
 }
 
+// Collect form values, including which scenario events are enabled.
 el("scenario").onsubmit = event => {
   event.preventDefault();
   const form = event.currentTarget.elements, values = {vote:Number(form.vote.value)};
   for (const key of Object.keys(names)) values[key] = form[key+"Enabled"].checked ? Number(form[key].value) : null;
   run(values);
 };
+
+// Wire timeline controls and automatic playback.
 el("defaults").onclick = () => run(defaults);
 el("day").oninput = event => {stop(); show(Number(event.target.value));};
 el("previous").onclick = () => {stop(); show(day-1);};
